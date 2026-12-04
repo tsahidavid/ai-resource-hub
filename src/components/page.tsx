@@ -10,6 +10,7 @@ export function PageHeader({
   title,
   description,
   actions,
+  actionsClassName,
   icon,
   crumbs,
   className,
@@ -17,12 +18,14 @@ export function PageHeader({
   title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
+  /** e.g. `max-sm:hidden` when every action is hidden on phones, so the empty row takes no space */
+  actionsClassName?: string;
   icon?: React.ReactNode;
   crumbs?: { href: string; label: string }[];
   className?: string;
 }) {
   return (
-    <header className={cn("mb-6 flex flex-col gap-3 sm:mb-8", className)}>
+    <header className={cn("mb-5 flex flex-col gap-2 sm:mb-8 sm:gap-3", className)}>
       {crumbs?.length ? (
         <nav aria-label="פירורי לחם">
           <ol className="flex flex-wrap items-center gap-1 text-sm text-text-3">
@@ -37,19 +40,19 @@ export function PageHeader({
           </ol>
         </nav>
       ) : null}
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2.5 sm:gap-y-3">
         <div className="flex min-w-0 items-start gap-3">
           {icon ? (
-            <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent-text [&_svg]:size-[18px]">
+            <span className="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-accent-text sm:size-9 [&_svg]:size-4 sm:[&_svg]:size-[18px]">
               {icon}
             </span>
           ) : null}
           <div className="min-w-0">
-            <h1 className="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
-            {description ? <p className="mt-1 max-w-2xl text-md text-text-2 text-pretty">{description}</p> : null}
+            <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">{title}</h1>
+            {description ? <p className="mt-0.5 max-w-2xl text-sm text-text-2 text-pretty sm:mt-1 sm:text-md">{description}</p> : null}
           </div>
         </div>
-        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {actions ? <div className={cn("flex flex-wrap items-center gap-2", actionsClassName)}>{actions}</div> : null}
       </div>
     </header>
   );

@@ -20,6 +20,7 @@ Personal AI/marketing/web resource library for Tsahi (iLinku). Hebrew RTL UI, En
 - **Outbound HTTP from the server goes through `safeFetch`** (`lib/server/net.ts`), never bare `fetch`. Treat everything fetched as untrusted text.
 - **Don't bypass platform logins.** Public pages and official oEmbed only.
 - **Styling.** Use semantic tokens only (`bg-surface`, `text-text-2`…) and logical properties only (`ps-`, `me-`, `start-`). Wrap Latin names and URLs in `.ltr`. Icon-only buttons need `aria-label`. Hit targets must be at least 24px.
+- **Hebrew copy is gender-neutral.** Never write אתה/את in prose, placeholders or toasts. Use a noun or an infinitive instead: `חיפוש בספרייה`, `מה לחפש?`. Short button labels (`הוסף`, `שמור`) follow the usual UI convention.
 - **React 19 / eslint react-hooks v6.**
   - No setState directly in effects: adjust state during render, or defer.
   - No components defined inside components.

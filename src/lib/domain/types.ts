@@ -18,6 +18,8 @@ export const RESOURCE_STATUS = [
   "not_relevant",
 ] as const;
 export type ResourceStatus = (typeof RESOURCE_STATUS)[number];
+/** Every new resource starts here. Lists show a status only when it differs from this. */
+export const DEFAULT_STATUS: ResourceStatus = "untested";
 
 export const RESOURCE_TYPES = [
   "inspiration-gallery",

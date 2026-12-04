@@ -308,7 +308,7 @@ function BulkAdd({ initialText, sourceId, onClose }: { initialText?: string; sou
     await Promise.all([worker(), worker(), worker()]);
     store.track("resource.created", null, `${added} משאבים בייבוא מרובה`);
     setRunning(false);
-    toast.success(`נוספו ${added} משאבים`, { description: "כולם בסטטוס 'טרם בדקתי' — עבור עליהם ברשימת הבדיקה." });
+    toast.success(`נוספו ${added} משאבים`, { description: "כולם בסטטוס 'טרם בדקתי' ומחכים ברשימת הבדיקה." });
   }
 
   const newCount = rows?.filter((r) => r.state === "new").length ?? 0;

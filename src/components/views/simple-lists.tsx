@@ -18,7 +18,7 @@ const FAV = { favoritesOnly: true } as const;
 export function FavoritesPage() {
   return (
     <div className="mx-auto max-w-7xl">
-      <PageHeader title="מועדפים" description="הכלים שאתה חוזר אליהם. סמן כוכב בכל כרטיס כדי להוסיף לכאן." icon={<Star />} />
+      <PageHeader title="מועדפים" description="הכלים שחוזרים אליהם שוב ושוב. כוכב על כרטיס מוסיף אותו לכאן." icon={<Star />} />
       <Ready>
         <ResourceExplorer
           prefKey="favorites"

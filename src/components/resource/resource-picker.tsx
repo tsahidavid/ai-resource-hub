@@ -47,7 +47,7 @@ export function ResourcePicker({
         <Command shouldFilter={false} label={label}>
           <div className="flex items-center gap-2 border-b border-border px-3">
             <Search className="size-4 text-text-3" aria-hidden />
-            <Command.Input value={q} onValueChange={setQ} placeholder="חפש בספרייה…" className="h-10 flex-1 bg-transparent text-base outline-none placeholder:text-text-3" />
+            <Command.Input value={q} onValueChange={setQ} placeholder="חיפוש בספרייה…" className="h-10 flex-1 bg-transparent text-base outline-none placeholder:text-text-3" />
           </div>
           <Command.List className="max-h-72 overflow-y-auto p-1">
             <Command.Empty className="px-3 py-5 text-center text-sm text-text-3">לא נמצא</Command.Empty>

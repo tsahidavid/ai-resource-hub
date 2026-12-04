@@ -70,7 +70,7 @@ export function CommandPalette({
               <Command.Input
                 value={q}
                 onValueChange={setQ}
-                placeholder="חפש כלי, קטגוריה, תגית או פקודה…"
+                placeholder="חיפוש כלי, קטגוריה, תגית או פקודה…"
                 className="h-12 flex-1 bg-transparent text-md outline-none placeholder:text-text-3"
               />
               <Kbd>Esc</Kbd>

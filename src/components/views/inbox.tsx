@@ -230,6 +230,11 @@ function SourceDetail({ source }: { source: ContentSource }) {
     return { urlRows, mentions };
   }, [s.text, s.notes, s.title, s.url, lib.resources, linkedIds]);
 
+  // Unverified links are summarised once above the list; a note repeated on every row is shown there, not per row.
+  const shownLinks = s.links.filter((l) => byId.has(l.resourceId));
+  const unverified = shownLinks.filter((l) => !l.verified);
+  const sharedNote = unverified.length > 1 && unverified.every((l) => l.note === unverified[0].note) ? unverified[0].note : null;
+
   const link = (resourceId: string, verified: boolean, note: string | null = null) => {
     if (linkedIds.includes(resourceId)) return;
     save.change({ links: [...s.links, { resourceId, verified, note }] }, true);
@@ -409,20 +414,40 @@ function SourceDetail({ source }: { source: ContentSource }) {
                 align="end"
               />
             </div>
-            {s.links.length === 0 ? (
+            {shownLinks.length === 0 ? (
               <p className="text-sm text-text-3">עוד לא קושרו כלים למקור הזה.</p>
             ) : (
-              <ul className="flex flex-col gap-2">
-                {s.links.map((l) => {
-                  const r = byId.get(l.resourceId);
-                  if (!r) return null;
-                  return (
-                    <li key={l.resourceId} className="rounded-md border border-border p-2.5">
-                      <div className="flex items-center gap-2">
-                        <Favicon src={r.faviconUrl} name={r.name} size={20} />
-                        <Link href={`/resources/${r.id}`} className="min-w-0 flex-1 truncate text-sm hover:underline">
-                          <Name>{r.name}</Name>
-                        </Link>
+              <>
+                {unverified.length > 0 && (
+                  <p className="mb-2.5 flex items-start gap-1.5 rounded-md bg-warning/14 px-2.5 py-2 text-xs text-warning">
+                    <ShieldAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+                    <span>
+                      {unverified.length} מתוך {shownLinks.length} {unverified.length === 1 ? "לא אומת" : "לא אומתו"} מול המקור
+                      {sharedNote ? ` · ${sharedNote}` : ""}
+                    </span>
+                  </p>
+                )}
+                <ul className="flex flex-col gap-1.5">
+                  {shownLinks.map((l) => {
+                    const r = byId.get(l.resourceId)!;
+                    const note = !l.verified && l.note && l.note !== sharedNote ? l.note : null;
+                    return (
+                      <li key={l.resourceId} className="flex items-center gap-2 rounded-md border border-border py-1.5 ps-2.5 pe-1">
+                        <Favicon src={r.faviconUrl} name={r.name} size={18} />
+                        <div className="min-w-0 flex-1">
+                          <Link href={`/resources/${r.id}`} className="block truncate text-sm hover:underline">
+                            <Name>{r.name}</Name>
+                          </Link>
+                          {note && <p className="truncate text-xs text-text-3">{note}</p>}
+                        </div>
+                        <label className="flex min-h-6 shrink-0 cursor-pointer items-center gap-1.5 text-xs text-text-2">
+                          <Checkbox
+                            aria-label={`${r.name}: אומת שהמקור באמת מזכיר את הכלי`}
+                            checked={l.verified}
+                            onCheckedChange={(v) => save.change({ links: s.links.map((x) => (x.resourceId === l.resourceId ? { ...x, verified: v === true } : x)) }, true)}
+                          />
+                          אומת
+                        </label>
                         <Button
                           variant="ghost"
                           size="icon-sm"
@@ -431,19 +456,11 @@ function SourceDetail({ source }: { source: ContentSource }) {
                         >
                           <X aria-hidden />
                         </Button>
-                      </div>
-                      <label className="mt-2 flex items-center gap-2 text-xs text-text-2">
-                        <Checkbox
-                          checked={l.verified}
-                          onCheckedChange={(v) => save.change({ links: s.links.map((x) => (x.resourceId === l.resourceId ? { ...x, verified: v === true } : x)) }, true)}
-                        />
-                        אימתתי שהמקור באמת מזכיר את הכלי הזה
-                      </label>
-                      {!l.verified && l.note && <p className="mt-1 text-xs text-warning">{l.note}</p>}
-                    </li>
-                  );
-                })}
-              </ul>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
           </section>
 

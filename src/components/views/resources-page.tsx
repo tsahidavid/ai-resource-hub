@@ -41,8 +41,9 @@ export function ResourcesPage() {
     <div className="mx-auto max-w-7xl">
       <PageHeader
         title="כל המשאבים"
-        description={fixed ? "מוצגים רק משאבים שלא אומתו במלואם מול המקור." : "כל הכלים, הספריות וההשראות שאספת — עם חיפוש בעברית ובאנגלית."}
+        description={fixed ? "מוצגים רק משאבים שלא אומתו במלואם מול המקור." : "כל מה שנאסף, עם חיפוש בעברית ובאנגלית."}
         icon={<Layers />}
+        actionsClassName={fixed ? undefined : "max-sm:hidden"}
         actions={
           <>
             {fixed && (
@@ -50,10 +51,11 @@ export function ResourcesPage() {
                 הצג הכל
               </Button>
             )}
-            <Button variant="secondary" onClick={() => ui.openAdd({ tab: "bulk" })}>
+            {/* On phones both live behind the global + (top bar and bottom nav); the add dialog has a bulk tab. */}
+            <Button variant="secondary" className="max-sm:hidden" onClick={() => ui.openAdd({ tab: "bulk" })}>
               <Upload aria-hidden /> ייבוא מרובה
             </Button>
-            <Button onClick={() => ui.openAdd()}>
+            <Button className="max-sm:hidden" onClick={() => ui.openAdd()}>
               <Plus aria-hidden /> הוסף משאב
             </Button>
           </>

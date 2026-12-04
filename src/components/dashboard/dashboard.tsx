@@ -133,7 +133,7 @@ export function Dashboard() {
                 type="search"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder='מה אתה מחפש? למשל "אנימציות גלילה" או "landing page"'
+                placeholder='מה לחפש? למשל "אנימציות גלילה" או "landing page"'
                 className="h-11 w-full rounded-lg border border-border bg-bg ps-10 pe-3 text-md outline-none transition-[border-color,box-shadow] placeholder:text-text-3 hover:border-border-strong focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/20"
               />
             </div>

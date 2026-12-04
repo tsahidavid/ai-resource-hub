@@ -7,7 +7,7 @@ import { useLibrary, useStore } from "@/components/providers/store-provider";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip } from "@/components/ui/menu";
 import { PRICING_LABEL, STATUS_LABEL, TYPE_LABEL } from "@/lib/domain/labels";
-import type { Category, Resource } from "@/lib/domain/types";
+import { DEFAULT_STATUS, type Category, type Resource } from "@/lib/domain/types";
 import { hostnameOf } from "@/lib/domain/url";
 import { cn, formatDate } from "@/lib/utils";
 import { FavoriteButton, Favicon, Name, PreviewImage, PricingBadge, Rating, StatusDot, VerificationBadge } from "./bits";
@@ -77,10 +77,12 @@ export function ResourceCard({ resource: r }: { resource: Resource }) {
         <CategoryChips ids={r.categoryIds} cats={cats} />
         <div className="mt-auto flex items-center gap-2 pt-1">
           <PricingBadge pricing={r.pricing} />
-          <span className="flex items-center gap-1.5 text-xs text-text-3">
-            <StatusDot status={r.status} />
-            {STATUS_LABEL[r.status]}
-          </span>
+          {r.status !== DEFAULT_STATUS && (
+            <span className="flex items-center gap-1.5 text-xs text-text-3">
+              <StatusDot status={r.status} />
+              {STATUS_LABEL[r.status]}
+            </span>
+          )}
           {r.verification !== "verified" && (
             <span className="relative z-10">
               <VerificationBadge verification={r.verification} note={r.verificationNote} compact />
@@ -108,8 +110,12 @@ export function ResourceRow({ resource: r, trailing }: { resource: Resource; tra
           <Link href={`/resources/${r.id}`} className="truncate outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline">
             <Name>{r.name}</Name>
           </Link>
-          <StatusDot status={r.status} />
-          <span className="sr-only">{STATUS_LABEL[r.status]}</span>
+          {r.status !== DEFAULT_STATUS && (
+            <>
+              <StatusDot status={r.status} />
+              <span className="sr-only">{STATUS_LABEL[r.status]}</span>
+            </>
+          )}
         </div>
         <p dir="auto" className="truncate text-sm text-text-3">{desc || hostnameOf(r.url)}</p>
       </div>
@@ -204,7 +210,14 @@ export function ResourceTable({ resources }: { resources: Resource[] }) {
               <td className="px-3 py-2 text-text-2">{TYPE_LABEL[r.type]}</td>
               <td className="px-3 py-2"><PricingBadge pricing={r.pricing} /></td>
               <td className="px-3 py-2">
-                <span className="flex items-center gap-1.5 text-text-2"><StatusDot status={r.status} />{STATUS_LABEL[r.status]}</span>
+                {r.status === DEFAULT_STATUS ? (
+                  <span className="text-text-3">
+                    <span aria-hidden>—</span>
+                    <span className="sr-only">{STATUS_LABEL[r.status]}</span>
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1.5 text-text-2"><StatusDot status={r.status} />{STATUS_LABEL[r.status]}</span>
+                )}
               </td>
               <td className="px-3 py-2"><Rating value={r.rating} /></td>
               <td className="px-3 py-2 text-text-3 tabular-nums">{formatDate(r.createdAt)}</td>

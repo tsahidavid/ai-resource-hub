@@ -9,6 +9,7 @@ The look is quiet, dense and fast: closer to Linear and Raycast than to a market
 3. **Honest UI.** Unverified data looks unverified (badge plus note). Features that aren't built say so where they would appear. There are no dead buttons.
 4. **Keyboard parity.** Everything a pointer can do, the keyboard can do: ⌘K, `/`, `N`, focus rings everywhere, a skip link, and arrow keys in the radix menus.
 5. **Instant.** Optimistic writes, skeletons instead of spinners, no layout shift when data arrives.
+6. **Exceptions, not defaults.** A value every row shares is noise. Cards, lists and the table hide the default status (`טרם בדקתי`) and show only the others; the Inbox states unverified tool links once, as a count with any shared reason, instead of on every row.
 
 ## Tokens (`src/app/globals.css`)
 
@@ -67,6 +68,7 @@ Tinted badges (`bg-success/12`, `bg-warning/14`…) were checked against their m
 
 - **Desktop:** a sticky 240px sidebar on the right (RTL start). Content padding is 16 / 24 / 40px by breakpoint.
 - **Mobile:** a top bar (menu, brand, search, add) and a bottom quick-nav with a central capture button. Bottom padding respects `env(safe-area-inset-bottom)`.
+  - Content comes first. Page headers shrink below 640px (20px title, 13px description). Page actions the global + already covers are hidden. The result count shares the sort row. On a Pixel 7 the first card of "כל המשאבים" starts at 32% of the viewport.
 - **Grid:** cards at 3 / 2 / 1 columns. The preview aspect ratio is 16:8. The favicon fallback sits on a dotted surface, so missing previews still look intentional.
 - **Spacing:** 4px base. Cards use 14px padding, sections are 32–40px apart.
 - **Radius:** 6 for controls, 8 for inputs, 12 for cards, 16 for dialogs.

@@ -26,7 +26,7 @@ test.describe("library", () => {
     void errors;
     await ready(page);
     await page.keyboard.press("Control+k");
-    const input = page.getByPlaceholder("חפש כלי, קטגוריה, תגית או פקודה…");
+    const input = page.getByPlaceholder("חיפוש כלי, קטגוריה, תגית או פקודה…");
     await expect(input).toBeVisible();
     await input.fill("Awwwards");
     await page.keyboard.press("Enter");
@@ -108,7 +108,7 @@ test.describe("editing", () => {
     await page.getByRole("dialog").getByRole("button", { name: /צור|שמור/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: "לקוח בדיקה" })).toBeVisible();
     await page.getByRole("button", { name: "הוסף כלים" }).filter({ visible: true }).first().click();
-    await page.getByPlaceholder("חפש בספרייה…").fill("godly");
+    await page.getByPlaceholder("חיפוש בספרייה…").fill("godly");
     await page.getByRole("option", { name: /Godly/ }).first().click();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "הסר את Godly מהאוסף" })).toBeVisible();
@@ -164,5 +164,18 @@ test.describe("navigation", () => {
     await page.getByRole("button", { name: "פתח תפריט" }).click();
     await page.getByRole("dialog").getByRole("link", { name: /קטגוריות/ }).click();
     await expect(page).toHaveURL(/\/categories$/);
+  });
+});
+
+test.describe("inbox", () => {
+  test("unverified links are summarised once, and verifying one updates the summary", async ({ page, errors }) => {
+    void errors;
+    await ready(page, "/inbox");
+    await page.getByRole("link", { name: /10 ריפוז חינמיים/ }).filter({ visible: true }).first().click();
+    await expect(page.getByText("6 מתוך 6 לא אומתו מול המקור · לא מופיע בכיתוב").filter({ visible: true })).toHaveCount(1);
+    // the shared reason is not repeated on every row
+    await expect(page.getByText("לא מופיע בכיתוב", { exact: true })).toHaveCount(0);
+    await page.getByRole("checkbox", { name: /^Impeccable: אומת/ }).filter({ visible: true }).click();
+    await expect(page.getByText(/^5 מתוך 6 לא אומתו מול המקור/).filter({ visible: true })).toBeVisible();
   });
 });

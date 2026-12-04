@@ -1,4 +1,5 @@
 import { faviconFor } from "./url";
+import { DEFAULT_STATUS } from "./types";
 import type {
   ActivityEntry,
   ActivityType,
@@ -40,7 +41,7 @@ export function makeResource(input: Partial<Resource> & { name: string; url: str
     compat: [],
     categoryIds: [],
     tags: [],
-    status: "untested",
+    status: DEFAULT_STATUS,
     rating: null,
     favorite: false,
     notes: "",
