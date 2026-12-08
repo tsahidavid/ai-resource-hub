@@ -11,6 +11,7 @@ import { Kbd } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog as D } from "radix-ui";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/brand/logo";
 import { NAV } from "./nav";
 
 const noopSubscribe = () => () => {};
@@ -21,18 +22,8 @@ function isActive(pathname: string, href: string) {
 
 function Brand() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5 rounded-md px-2 py-1.5">
-      <span className="inline-flex size-7 items-center justify-center rounded-lg bg-accent text-accent-fg" aria-hidden>
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
-          <path d="M9 15l6-6" />
-          <path d="M10.5 6.5l1.2-1.2a3.6 3.6 0 0 1 5.1 5.1l-1.2 1.2" />
-          <path d="M13.5 17.5l-1.2 1.2a3.6 3.6 0 0 1-5.1-5.1l1.2-1.2" />
-        </svg>
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="ltr text-sm font-semibold tracking-tight">i link u</span>
-        <span className="ltr text-2xs text-text-3">AI Resource Hub</span>
-      </span>
+    <Link href="/" className="group flex items-center rounded-md px-2 py-1.5">
+      <Logo />
       <span className="sr-only"> — סקירה כללית</span>
     </Link>
   );
@@ -161,7 +152,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-e border-border bg-bg px-3 py-4 lg:flex">
-        <Brand />
         <SidebarActions />
         <div className="-mx-1 flex-1 overflow-y-auto px-1">
           <NavList />
@@ -173,19 +163,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Desktop top bar: the logo sits at the physical top-left, as on most sites
+            (the app is RTL, so "end" is the left edge). */}
+        <header className="sticky top-0 z-30 hidden h-14 items-center border-b border-border bg-bg/85 px-10 backdrop-blur-md lg:flex">
+          <div className="ms-auto">
+            <Brand />
+          </div>
+        </header>
+
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/85 px-3 backdrop-blur-md lg:hidden">
           <Button variant="ghost" size="icon" aria-label="פתח תפריט" onClick={() => setMobileOpen(true)}>
             <Menu aria-hidden />
           </Button>
-          <Brand />
-          <div className="ms-auto flex items-center gap-1">
-            <Button variant="ghost" size="icon" aria-label="חיפוש" onClick={ui.openPalette}>
-              <Search aria-hidden />
-            </Button>
-            <Button variant="primary" size="icon" aria-label="הוסף משאב" onClick={() => ui.openAdd()}>
-              <Plus aria-hidden />
-            </Button>
+          <Button variant="ghost" size="icon" aria-label="חיפוש" onClick={ui.openPalette}>
+            <Search aria-hidden />
+          </Button>
+          <Button variant="primary" size="icon" aria-label="הוסף משאב" onClick={() => ui.openAdd()}>
+            <Plus aria-hidden />
+          </Button>
+          <div className="ms-auto">
+            <Brand />
           </div>
         </header>
 

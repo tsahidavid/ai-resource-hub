@@ -106,7 +106,7 @@ function BookmarkletLink({ origin }: { origin: string }) {
       }}
       className="inline-flex h-9 cursor-grab items-center gap-2 rounded-md border border-accent/40 bg-accent-subtle px-3 text-sm font-medium text-accent-text"
     >
-      <Bookmark className="size-4" aria-hidden /> שמור ל-AI Hub
+      <Bookmark className="size-4" aria-hidden /> שמור ל-SRC.HUB
     </a>
   );
 }
@@ -188,7 +188,7 @@ function CaptureTokens({ origin }: { origin: string }) {
           <li>
             Header: <span className="ltr font-mono">Authorization: Bearer &lt;הטוקן&gt;</span>; גוף JSON עם השדות <span className="ltr font-mono">url</span> ו-<span className="ltr font-mono">text</span> מתוך Shortcut Input.
           </li>
-          <li>מעכשיו: שתף ← &quot;שמור ל-AI Hub&quot; מכל אפליקציה, כולל אינסטגרם.</li>
+          <li>מעכשיו: שתף ← &quot;שמור ל-SRC.HUB&quot; מכל אפליקציה, כולל אינסטגרם.</li>
         </ol>
         <p className="mt-2 text-xs text-text-3">
           אותו Endpoint עובד גם מ-Make, n8n, Zapier, HTTP Shortcuts באנדרואיד או curl. מדריך מלא: <span className="ltr font-mono">docs/CAPTURE.md</span>.
@@ -353,7 +353,7 @@ export function SettingsPage() {
                   <Smartphone className="size-4 text-text-3" aria-hidden /> אנדרואיד וכרום: התקנה כאפליקציה
                 </h3>
                 <p className="text-text-3">
-                  בדפדפן: תפריט ← &quot;התקן אפליקציה&quot;. אחרי ההתקנה AI Hub מופיע בתפריט השיתוף של כל אפליקציה (אינסטגרם, יוטיוב, כרום) — שיתוף שומר ישר ל-Inbox או פותח הוספת משאב.
+                  בדפדפן: תפריט ← &quot;התקן אפליקציה&quot;. אחרי ההתקנה SRC.HUB מופיע בתפריט השיתוף של כל אפליקציה (אינסטגרם, יוטיוב, כרום) — שיתוף שומר ישר ל-Inbox או פותח הוספת משאב.
                 </p>
               </div>
               <div>

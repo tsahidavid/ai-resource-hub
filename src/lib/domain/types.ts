@@ -1,5 +1,5 @@
 /**
- * Domain model for the AI Resource Hub.
+ * Domain model for SRC.HUB.
  *
  * The client holds the whole library in memory (local-first). Storage adapters
  * (localStorage today, Supabase when configured) persist it. Everything the UI
