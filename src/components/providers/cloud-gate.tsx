@@ -87,7 +87,7 @@ function SignIn() {
         {state === "sent" ? (
           <div role="status" className="flex flex-col items-center gap-2 py-4 text-center">
             <Mail className="size-8 text-accent-text" aria-hidden />
-            <p className="font-medium">בדוק את תיבת המייל</p>
+            <p className="font-medium">קישור כניסה נשלח למייל</p>
             <p className="text-sm text-text-3">
               שלחנו קישור כניסה ל-<span className="ltr">{email}</span>. אפשר לסגור את הלשונית הזו.
             </p>

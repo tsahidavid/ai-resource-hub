@@ -287,8 +287,8 @@ function ResourceDetail({ resource }: { resource: Resource }) {
 
           <Card title="יתרונות וחסרונות">
             <div className="grid gap-4 sm:grid-cols-2">
-              <TokenInput label="יתרונות" value={r.pros} onChange={(pros) => save.change({ pros }, true)} placeholder="הקלד ולחץ Enter" />
-              <TokenInput label="חסרונות" value={r.cons} onChange={(cons) => save.change({ cons }, true)} placeholder="הקלד ולחץ Enter" />
+              <TokenInput label="יתרונות" value={r.pros} onChange={(pros) => save.change({ pros }, true)} placeholder="הקלדה ואז Enter" />
+              <TokenInput label="חסרונות" value={r.cons} onChange={(cons) => save.change({ cons }, true)} placeholder="הקלדה ואז Enter" />
             </div>
           </Card>
 

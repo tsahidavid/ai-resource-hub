@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 
 /** SRC.HUB brand green, sampled from the logo artwork. */
-export const BRAND_GREEN = "#5ec06a";
 
 /**
  * The SRC.HUB mark: two interlocking pixel brackets and a spark, redrawn as vector
@@ -10,7 +9,7 @@ export const BRAND_GREEN = "#5ec06a";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 271 264" className={cn("shrink-0", className)} aria-hidden focusable="false">
-      <g fill={BRAND_GREEN}>
+      <g className="fill-brand">
         <rect x="216" y="0" width="55" height="55" />
         <path d="M57 57h149v138h-55v-84H57z" />
         <path d="M0 124h55v84h95v55H0z" />

@@ -67,7 +67,7 @@ export function ShareView() {
         ) : phase === "empty" ? (
           <div className="flex flex-col items-center gap-3 py-4">
             <p className="font-semibold">לא התקבל תוכן לשמירה</p>
-            <p className="text-sm text-text-3">נסה לשתף שוב קישור או טקסט.</p>
+            <p className="text-sm text-text-3">אפשר לשתף שוב קישור או טקסט.</p>
             <Button asChild>
               <Link href="/">לדף הבית</Link>
             </Button>

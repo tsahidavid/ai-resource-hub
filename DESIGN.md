@@ -1,4 +1,4 @@
-# DESIGN.md — AI Resource Hub
+# DESIGN.md — SRC.HUB
 
 The look is quiet, dense and fast: closer to Linear and Raycast than to a marketing site. The content (tools, previews, notes) carries the colour; the chrome stays neutral. Hebrew RTL is the primary direction. Latin product names and URLs are isolated LTR runs inside it.
 
@@ -21,11 +21,14 @@ Components use semantic tokens only (`bg-surface`, `text-text-2`, `border-border
 | `surface` / `surface-2` / `surface-3` | `#fff` / `#f4f4f2` / `#ebebe8` | `#141416` / `#1b1b1e` / `#242428` | cards, hover, pressed |
 | `border` / `border-strong` | `#e6e6e2` / `#d4d4cf` | `#26262a` / `#36363c` | hairlines, inputs |
 | `text` / `text-2` / `text-3` | `#18181b` / `#52525b` / `#6b6b74` | `#ededef` / `#a8a8b0` / `#8d8d96` | primary, secondary, meta |
-| `accent` | `#6d4aff` | `#7552ff` | primary button fill, selection |
-| `accent-text` | `#5634e8` | `#ad94ff` | links and accent text |
-| `success` / `warning` / `danger` / `info` | `#166534` / `#8a4d04` / `#c0262d` / `#1a52b8` | `#4ade80` / `#f5b544` / `#f2777b` / `#6aa8ff` | state text, tinted badges |
+| `brand` | `#5ec06a` | `#5ec06a` | the logo mark only |
+| `accent` / `accent-hover` | `#5ec06a` / `#4fb05c` | `#5ec06a` / `#72cc7d` | primary button fill, selection |
+| `accent-fg` | `#0b2410` | `#0b2410` | text and icons on accent fills |
+| `accent-subtle` | `#e9f7eb` | `#12261a` | selected rows, tinted backgrounds |
+| `accent-text` / `ring` | `#237a32` / `#237a32` | `#7fd48a` / `#5ec06a` | links, accent text, focus ring |
+| `success` / `warning` / `danger` / `info` | `#0f766e` / `#8a4d04` / `#c0262d` / `#1a52b8` | `#2dd4bf` / `#f5b544` / `#f2777b` / `#6aa8ff` | state text, tinted badges |
 
-**Brand colour.** iLinku's `#8D69FF` is 3.75:1 on white, which is too low for text and for white-on-accent buttons. The UI accent is therefore the deeper `#6D4AFF` (white on it is 5.15:1). In dark mode the fill is `#7552FF` (4.76:1) and accent text is `#AD94FF`.
+**Brand colour.** The SRC.HUB logo green `#5EC06A` is the accent fill in both schemes. White on it is only 2.28:1, so text on green fills is the near-black green `#0B2410` (7.24:1; 6.04:1 on the light hover, 8.36:1 on the dark hover). As text on light surfaces the green is too pale (2.18:1), so light-mode links and the focus ring use the deeper `#237A32`; dark mode uses `#7FD48A`. `success` moved to teal (`#0F766E` / `#2DD4BF`) so verified and healthy states no longer read as the same green as selection. The accent never decorates: no glows or tinted gradients; one green fill per screen at most.
 
 ### Measured contrast (WCAG 2.2 AA needs 4.5:1 for text)
 
@@ -36,9 +39,10 @@ Each cell gives the ratio on `bg` / on `surface-2`.
 | `text` | 16.96 / 16.09 | 16.71 / 14.70 |
 | `text-2` | 7.40 / 7.02 | 8.28 / 7.28 |
 | `text-3` | 5.05 / 4.79 | 5.94 / 5.22 |
-| `accent-text` | 6.59 / 6.25 | 7.87 / 6.92 |
+| `accent-text` | 5.15 / 4.89 | 10.88 / 9.56 |
+| `accent-fg` on `accent` | 7.24 | 7.24 |
 | `danger` | 5.65 / 5.36 | 7.17 / 6.30 |
-| `success` | 6.83 / 6.47 | 11.22 / 9.86 |
+| `success` | 5.24 / 4.97 | 10.50 / 9.23 |
 | `warning` | 6.40 / 6.07 | 10.77 / 9.47 |
 | `info` | 6.83 / 6.48 | 8.06 / 7.08 |
 
@@ -66,8 +70,8 @@ Tinted badges (`bg-success/12`, `bg-warning/14`…) were checked against their m
 
 ## Layout
 
-- **Desktop:** a sticky 240px sidebar on the right (RTL start). Content padding is 16 / 24 / 40px by breakpoint.
-- **Mobile:** a top bar (menu, brand, search, add) and a bottom quick-nav with a central capture button. Bottom padding respects `env(safe-area-inset-bottom)`.
+- **Desktop:** a sticky 240px sidebar on the right (RTL start), and a 56px top bar over the content with the SRC.HUB logo at the physical left (RTL end). Content padding is 16 / 24 / 40px by breakpoint.
+- **Mobile:** a top bar (menu, search, add, then the logo at the physical left) and a bottom quick-nav with a central capture button. Bottom padding respects `env(safe-area-inset-bottom)`.
   - Content comes first. Page headers shrink below 640px (20px title, 13px description). Page actions the global + already covers are hidden. The result count shares the sort row. On a Pixel 7 the first card of "כל המשאבים" starts at 32% of the viewport.
 - **Grid:** cards at 3 / 2 / 1 columns. The preview aspect ratio is 16:8. The favicon fallback sits on a dotted surface, so missing previews still look intentional.
 - **Spacing:** 4px base. Cards use 14px padding, sections are 32–40px apart.

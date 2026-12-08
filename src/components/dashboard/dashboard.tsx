@@ -41,9 +41,9 @@ function CompactRow({ r, meta }: { r: Resource; meta: React.ReactNode }) {
     <li>
       <Link href={`/resources/${r.id}`} className="group flex items-center gap-3 rounded-md px-2 py-2 transition-colors hover:bg-surface-2">
         <Favicon src={r.faviconUrl} name={r.name} size={24} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <Name className="truncate text-sm">{r.name}</Name>
-          <span className="ltr truncate text-end text-xs text-text-3">{hostnameOf(r.url)}</span>
+        <span className="flex min-w-0 flex-1 flex-col items-start">
+          <Name className="max-w-full truncate text-sm">{r.name}</Name>
+          <span className="ltr max-w-full truncate text-xs text-text-3">{hostnameOf(r.url)}</span>
         </span>
         <span className="shrink-0 text-xs text-text-3">{meta}</span>
       </Link>
@@ -102,10 +102,6 @@ export function Dashboard() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8">
       <section aria-labelledby="dash-title" className="relative overflow-hidden rounded-xl border border-border bg-surface px-5 py-6 sm:px-7 sm:py-7">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.55] [background:radial-gradient(60%_120%_at_100%_0%,color-mix(in_srgb,var(--accent)_14%,transparent),transparent_60%)]"
-          aria-hidden
-        />
         <div className="relative flex flex-col gap-4">
           <div>
             <h1 id="dash-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -134,11 +130,11 @@ export function Dashboard() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder='מה לחפש? למשל "אנימציות גלילה" או "landing page"'
-                className="h-11 w-full rounded-lg border border-border bg-bg ps-10 pe-3 text-md outline-none transition-[border-color,box-shadow] placeholder:text-text-3 hover:border-border-strong focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-accent/20"
+                className="h-11 w-full rounded-lg border border-border bg-bg ps-10 pe-3 text-md outline-none transition-[border-color,box-shadow] placeholder:text-text-3 hover:border-border-strong focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-accent/20"
               />
             </div>
             <div className="flex gap-2">
-              <Button type="submit" variant="primary" size="lg" className="flex-1 sm:flex-none">
+              <Button type="submit" variant="secondary" size="lg" className="flex-1 sm:flex-none">
                 חפש
               </Button>
               <Button type="button" size="lg" variant="secondary" onClick={() => ui.openAdd()} className="flex-1 sm:flex-none">
@@ -215,7 +211,7 @@ export function Dashboard() {
             ) : (
               <div className="flex items-center gap-3 p-4 text-sm text-text-3">
                 <Clock className="size-4 shrink-0" aria-hidden />
-                כשתפתח אתר של כלי מתוך הספרייה, הוא יופיע כאן.
+                כלי שהאתר שלו נפתח מתוך הספרייה יופיע כאן.
               </div>
             )}
           </Panel>
@@ -261,7 +257,7 @@ export function Dashboard() {
                 ))}
               </ul>
             ) : (
-              <p className="p-4 text-sm text-text-3">אין פריטים חדשים. שתף רילס, פוסט או קישור מהטלפון כדי לשמור אותו לכאן.</p>
+              <p className="p-4 text-sm text-text-3">אין פריטים חדשים. רילס, פוסט או קישור ששותפו מהטלפון יופיעו כאן.</p>
             )}
           </Panel>
         </Section>

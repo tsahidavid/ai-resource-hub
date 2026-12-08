@@ -13,6 +13,7 @@ import { Dialog as D } from "radix-ui";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/brand/logo";
 import { NAV } from "./nav";
+import { REVIEW_STATUSES } from "@/components/views/simple-lists";
 
 const noopSubscribe = () => () => {};
 
@@ -33,7 +34,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const lib = useLibrary();
   const newInbox = lib.sources.filter((s) => s.status === "new").length;
-  const toReview = lib.resources.filter((r) => r.status === "untested" || r.status === "want_to_try").length;
+  const toReview = lib.resources.filter((r) => REVIEW_STATUSES.includes(r.status)).length;
   return (
     <nav aria-label="ניווט ראשי">
       <ul className="flex flex-col gap-0.5">
@@ -121,7 +122,7 @@ function SidebarActions() {
   return (
     <div className="flex flex-col gap-1.5">
       <Button variant="primary" className="w-full justify-start" onClick={() => ui.openAdd()}>
-        <Plus aria-hidden /> הוסף משאב <Kbd className="ms-auto border-white/25 bg-white/15 text-accent-fg">N</Kbd>
+        <Plus aria-hidden /> הוסף משאב <Kbd className="ms-auto border-accent-fg/20 bg-accent-fg/10 text-accent-fg">N</Kbd>
       </Button>
       <button
         onClick={ui.openPalette}
@@ -179,7 +180,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Button variant="ghost" size="icon" aria-label="חיפוש" onClick={ui.openPalette}>
             <Search aria-hidden />
           </Button>
-          <Button variant="primary" size="icon" aria-label="הוסף משאב" onClick={() => ui.openAdd()}>
+          <Button variant="ghost" size="icon" aria-label="הוסף משאב" onClick={() => ui.openAdd()}>
             <Plus aria-hidden />
           </Button>
           <div className="ms-auto">
@@ -188,13 +189,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {mode === "local" && pathname !== "/settings" && (
-          <div className="border-b border-border bg-surface-2/60 px-4 py-1.5 text-center text-xs text-text-3 lg:px-8 lg:text-start">
+          <aside aria-label="מצב מקומי" className="border-b border-border bg-surface-2/60 px-4 py-1.5 text-center text-xs text-text-3 lg:px-8 lg:text-start">
             <CloudOff className="me-1 inline size-3.5 align-[-2px]" aria-hidden />
             מצב מקומי<span className="hidden sm:inline">: הנתונים נשמרים רק בדפדפן הזה</span>.{" "}
             <Link href="/settings#cloud" className="font-medium text-accent-text underline underline-offset-4">
-              חבר Supabase<span className="hidden sm:inline"> לסנכרון בין מכשירים</span>
+              חיבור Supabase<span className="hidden sm:inline"> לסנכרון בין מכשירים</span>
             </Link>
-          </div>
+          </aside>
         )}
 
         <main id="main" className="flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
