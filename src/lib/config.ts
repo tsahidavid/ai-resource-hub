@@ -8,5 +8,5 @@ export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""
 /** When false the app runs in local mode (browser storage only). */
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-export const APP_NAME = "i link u – AI Resource Hub";
-export const APP_SHORT_NAME = "AI Hub";
+export const APP_NAME = "SRC.HUB";
+export const APP_SHORT_NAME = "SRC.HUB";

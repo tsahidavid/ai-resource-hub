@@ -109,7 +109,7 @@ export function InboxPage() {
             title={status === "new" ? "ה-Inbox נקי" : "אין פריטים"}
             description={
               <>
-                שתף קישור מהטלפון (אחרי התקנת האפליקציה), הדבק קישור או צילום מסך כאן, או השתמש בסימנייה מהדפדפן.{" "}
+                שיתוף קישור מהטלפון (אחרי התקנת האפליקציה), הדבקת קישור או צילום מסך כאן, או הסימנייה בדפדפן.{" "}
                 <Link href="/settings#capture" className="text-accent-text underline underline-offset-4">
                   כל דרכי השליחה
                 </Link>
@@ -359,7 +359,7 @@ function SourceDetail({ source }: { source: ContentSource }) {
               value={s.text}
               onChange={(e) => save.change({ text: e.target.value })}
               onBlur={save.flush}
-              placeholder="הדבק כאן את הכיתוב או התמלול — המערכת תזהה קישורים ושמות כלים."
+              placeholder="הכיתוב או התמלול — המערכת תזהה קישורים ושמות כלים."
             />
           </section>
 
@@ -470,7 +470,7 @@ function SourceDetail({ source }: { source: ContentSource }) {
             </h2>
             <p className="mb-3 text-xs text-text-3">קישורים ושמות כלים שנמצאו בתוכן ובהערות. שום דבר לא נוסף בלי אישורך.</p>
             {extracted.urlRows.length === 0 && extracted.mentions.length === 0 ? (
-              <p className="text-sm text-text-3">לא זוהו קישורים או כלים מוכרים. הדבק את הכיתוב בשדה התוכן.</p>
+              <p className="text-sm text-text-3">לא זוהו קישורים או כלים מוכרים. אפשר להדביק את הכיתוב בשדה התוכן.</p>
             ) : (
               <ul className="flex flex-col gap-1.5">
                 {extracted.mentions.map((r) => (

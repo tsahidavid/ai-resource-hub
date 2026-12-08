@@ -102,11 +102,11 @@ function BookmarkletLink({ origin }: { origin: string }) {
       ref={ref}
       onClick={(e) => {
         e.preventDefault();
-        toast("גרור את הכפתור לסרגל הסימניות — לא ללחוץ עליו כאן");
+        toast("יש לגרור את הכפתור לסרגל הסימניות — לא ללחוץ עליו כאן");
       }}
       className="inline-flex h-9 cursor-grab items-center gap-2 rounded-md border border-accent/40 bg-accent-subtle px-3 text-sm font-medium text-accent-text"
     >
-      <Bookmark className="size-4" aria-hidden /> שמור ל-AI Hub
+      <Bookmark className="size-4" aria-hidden /> שמור ל-SRC.HUB
     </a>
   );
 }
@@ -129,7 +129,7 @@ function CaptureTokens({ origin }: { origin: string }) {
     <div className="flex flex-col gap-4">
       {fresh && (
         <div role="status" className="rounded-md border border-success/40 bg-success/10 p-3">
-          <p className="mb-2 text-sm font-medium text-success">הטוקן נוצר. העתק אותו עכשיו — הוא לא יוצג שוב.</p>
+          <p className="mb-2 text-sm font-medium text-success">הטוקן נוצר. כדאי להעתיק אותו עכשיו — הוא לא יוצג שוב.</p>
           <CopyField value={fresh} label="טוקן" />
         </div>
       )}
@@ -188,7 +188,7 @@ function CaptureTokens({ origin }: { origin: string }) {
           <li>
             Header: <span className="ltr font-mono">Authorization: Bearer &lt;הטוקן&gt;</span>; גוף JSON עם השדות <span className="ltr font-mono">url</span> ו-<span className="ltr font-mono">text</span> מתוך Shortcut Input.
           </li>
-          <li>מעכשיו: שתף ← &quot;שמור ל-AI Hub&quot; מכל אפליקציה, כולל אינסטגרם.</li>
+          <li>מעכשיו: שיתוף ← &quot;SRC.HUB&quot; מכל אפליקציה, כולל אינסטגרם.</li>
         </ol>
         <p className="mt-2 text-xs text-text-3">
           אותו Endpoint עובד גם מ-Make, n8n, Zapier, HTTP Shortcuts באנדרואיד או curl. מדריך מלא: <span className="ltr font-mono">docs/CAPTURE.md</span>.
@@ -211,7 +211,12 @@ function AccountRow() {
       <Badge variant="success">
         <Cloud /> מצב ענן פעיל
       </Badge>
-      {email && <span className="ltr text-sm text-text-2">{email}</span>}
+      {email ? (
+        <span className="ltr text-sm text-text-2">{email}</span>
+      ) : (
+        <span className="text-sm text-text-3">בלי התחברות: כל מי שיש לו את הכתובת יכול לפתוח ולשנות את הספרייה.</span>
+      )}
+      {email && (
       <Button
         variant="ghost"
         size="sm"
@@ -223,6 +228,7 @@ function AccountRow() {
       >
         <LogOut aria-hidden /> התנתק
       </Button>
+      )}
     </div>
   );
 }
@@ -281,12 +287,12 @@ export function SettingsPage() {
                 <ol className="list-decimal space-y-1 ps-5 text-text-3">
                   <li>צור פרויקט Supabase (יש שכבה חינמית).</li>
                   <li>
-                    הרץ את קבצי ה-SQL שבתיקייה <span className="ltr font-mono">supabase/migrations</span>.
+                    להריץ את קבצי ה-SQL שבתיקייה <span className="ltr font-mono">supabase/migrations</span>.
                   </li>
                   <li>
                     הגדר <span className="ltr font-mono">NEXT_PUBLIC_SUPABASE_URL</span> ו-<span className="ltr font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</span> (ב-Vercel או ב-<span className="ltr font-mono">.env.local</span>).
                   </li>
-                  <li>היכנס עם קישור במייל, ואז ייבא את קובץ הגיבוי מכאן — הכל יעבור לענן.</li>
+                  <li>כניסה עם קישור במייל, ואז ייבוא קובץ הגיבוי מכאן — הכל יעבור לענן.</li>
                 </ol>
                 <p className="text-xs text-text-3">
                   {lastSavedAt ? `נשמר מקומית ${timeAgo(new Date(lastSavedAt).toISOString())}` : "השמירה המקומית פעילה"} · מומלץ לייצא גיבוי מדי פעם.
@@ -353,14 +359,14 @@ export function SettingsPage() {
                   <Smartphone className="size-4 text-text-3" aria-hidden /> אנדרואיד וכרום: התקנה כאפליקציה
                 </h3>
                 <p className="text-text-3">
-                  בדפדפן: תפריט ← &quot;התקן אפליקציה&quot;. אחרי ההתקנה AI Hub מופיע בתפריט השיתוף של כל אפליקציה (אינסטגרם, יוטיוב, כרום) — שיתוף שומר ישר ל-Inbox או פותח הוספת משאב.
+                  בדפדפן: תפריט ← &quot;התקן אפליקציה&quot;. אחרי ההתקנה SRC.HUB מופיע בתפריט השיתוף של כל אפליקציה (אינסטגרם, יוטיוב, כרום) — שיתוף שומר ישר ל-Inbox או פותח הוספת משאב.
                 </p>
               </div>
               <div>
                 <h3 className="mb-1 flex items-center gap-2 font-medium">
                   <Bookmark className="size-4 text-text-3" aria-hidden /> מחשב: סימנייה בלחיצה אחת
                 </h3>
-                <p className="mb-2 text-text-3">גרור את הכפתור לסרגל הסימניות. בכל אתר — לחיצה עליו שומרת את העמוד (וטקסט מסומן, אם יש).</p>
+                <p className="mb-2 text-text-3">גוררים את הכפתור לסרגל הסימניות. בכל אתר — לחיצה עליו שומרת את העמוד (וטקסט מסומן, אם יש).</p>
                 {origin && <BookmarkletLink origin={origin} />}
               </div>
               <div>
@@ -380,7 +386,7 @@ export function SettingsPage() {
                 <p className="text-text-3">הדבקת קישור (⌘V) פותחת הוספת משאב; הדבקת צילום מסך או טקסט שומרת ל-Inbox.</p>
               </div>
               <div className="rounded-md bg-surface-2 p-3 text-xs text-text-3">
-                <span className="font-medium text-text-2">עוד לא מומש (מתוכנן):</span> בוט טלגרם/וואטסאפ להעברת קישורים, כתובת מייל ייעודית לשמירה, שרת MCP כדי ש-Claude יחפש ויוסיף לספרייה, ו-OCR לצילומי מסך. פירוט ב-<span className="ltr font-mono">docs/ROADMAP.md</span>.
+                <span className="font-medium text-text-2">עוד לא מומש (מתוכנן):</span> בוט טלגרם/וואטסאפ מובנה וכתובת מייל ייעודית (בינתיים אפשר לחבר אותם דרך Make או n8n ל-Capture API, לפי <span className="ltr font-mono">docs/CAPTURE.md</span>), שרת MCP כדי ש-Claude יחפש ויוסיף לספרייה, ו-OCR לצילומי מסך. פירוט ב-<span className="ltr font-mono">docs/ROADMAP.md</span>.
               </div>
             </div>
           </Panel>

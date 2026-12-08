@@ -1,5 +1,6 @@
 \set ON_ERROR_STOP on
-insert into auth.users values ('11111111-1111-1111-1111-111111111111','a@x'), ('22222222-2222-2222-2222-222222222222','b@x');
+insert into auth.users (id, email) values ('11111111-1111-1111-1111-111111111111','a@x');
+insert into auth.users (id, email) values ('22222222-2222-2222-2222-222222222222','b@x');
 -- user A writes
 set role authenticated; set request.jwt.claim.sub = '11111111-1111-1111-1111-111111111111';
 insert into categories (id, slug, name) values ('aaaaaaaa-0000-0000-0000-000000000001','design','Design');
@@ -40,12 +41,31 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: cross-user link rejected'; end $$;
 select count(*) as b_sees_tokens from api_tokens;
 
--- anon: no table access, only the capture function
+-- anon (no login): the owner (earliest account, A) only
 reset request.jwt.claim.sub; set role anon;
 do $$ begin
-  perform 1 from resources;
-  raise exception 'anon read resources';
-exception when insufficient_privilege then raise notice 'ok: anon cannot read tables'; end $$;
+  if (select count(*) from resources) <> 1 then raise exception 'anon should see only the owner''s resource'; end if;
+  if (select count(*) from categories) <> 1 then raise exception 'anon should not see B''s category'; end if;
+  raise notice 'ok: anon sees the owner''s rows only';
+end $$;
+insert into collections (id, name) values ('aaaaaaaa-0000-0000-0000-0000000000c1','anon list');
+do $$ begin
+  if (select user_id from collections where id = 'aaaaaaaa-0000-0000-0000-0000000000c1') <> '11111111-1111-1111-1111-111111111111' then
+    raise exception 'anon insert did not default to the owner';
+  end if;
+  raise notice 'ok: anon insert belongs to the owner';
+end $$;
+do $$ begin
+  insert into resources (user_id, name, url, url_normalized) values ('22222222-2222-2222-2222-222222222222','spoof','https://s2.dev','s2.dev');
+  raise exception 'anon wrote into another account';
+exception when insufficient_privilege then raise notice 'ok: anon cannot write another account''s rows'; end $$;
+update categories set name = 'hacked' where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+reset role;
+do $$ begin
+  if (select name from categories where id = 'bbbbbbbb-0000-0000-0000-000000000001') <> 'Mine' then raise exception 'anon changed B''s row'; end if;
+  raise notice 'ok: anon cannot change another account''s rows';
+end $$;
+set role anon;
 select capture_with_token('aih_testtoken_0123456789abcdef', 'https://www.instagram.com/reel/abc/', 'caption with https://beui.dev', '', 'instagram_reel') is not null as captured;
 do $$ begin
   perform capture_with_token('aih_wrongtoken_0123456789abcdef', 'https://x.dev', '', '', 'other');

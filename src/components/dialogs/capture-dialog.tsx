@@ -68,7 +68,7 @@ function CaptureForm({ prefill, onClose }: { prefill?: CapturePrefill; onClose: 
           <Field label="קישור" htmlFor="cap-url">
             <Input id="cap-url" dir="ltr" inputMode="url" autoFocus placeholder="https://www.instagram.com/reel/…" value={url} onChange={(e) => setUrl(e.target.value)} />
           </Field>
-          <Field label="טקסט, כיתוב או תמלול (לא חובה)" htmlFor="cap-text" hint="כשהפלטפורמה חוסמת קריאה אוטומטית — הדבק כאן את הכיתוב.">
+          <Field label="טקסט, כיתוב או תמלול (לא חובה)" htmlFor="cap-text" hint="כשהפלטפורמה חוסמת קריאה אוטומטית — אפשר להדביק כאן את הכיתוב.">
             <Textarea id="cap-text" dir="auto" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
           </Field>
           <div className="flex flex-col gap-2">

@@ -110,7 +110,7 @@ export function WorkflowsPage() {
           >
             <DialogHeader>
               <DialogTitle>תהליך עבודה חדש</DialogTitle>
-              <DialogDescription>תן שם לתהליך — את השלבים והכלים מוסיפים בעמוד הבא.</DialogDescription>
+              <DialogDescription>שם לתהליך — את השלבים והכלים מוסיפים בעמוד הבא.</DialogDescription>
             </DialogHeader>
             <DialogBody>
               <Field label="שם התהליך" htmlFor="wf-name">
@@ -326,7 +326,7 @@ function WorkflowDetail({ workflow }: { workflow: Workflow }) {
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
                         <span className="text-xs text-text-3">עוד לא בספרייה:</span>
                         {s.pendingToolNames.map((n) => (
-                          <Tooltip key={n} label="הכלי הוזכר בתהליך אך טרם נוסף לספרייה — לחץ כדי להוסיף">
+                          <Tooltip key={n} label="הכלי הוזכר בתהליך אך טרם נוסף לספרייה — לחיצה מוסיפה">
                             <button onClick={() => ui.openAdd()} className="rounded-full border border-dashed border-border-strong px-2 py-0.5 text-xs text-text-2 hover:border-accent hover:text-accent-text">
                               <bdi>{n}</bdi> +
                             </button>

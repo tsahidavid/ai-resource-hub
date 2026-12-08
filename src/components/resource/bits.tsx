@@ -37,7 +37,6 @@ export function PreviewImage({ resource, className, hideIfMissing }: { resource:
     return (
       <div className={cn("relative flex items-center justify-center overflow-hidden bg-surface-2", className)} aria-hidden>
         <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(var(--border-strong)_1px,transparent_1px)] [background-size:14px_14px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]" />
-        <div className="absolute inset-0 [background:radial-gradient(50%_70%_at_50%_100%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent)]" />
         <span className="relative inline-flex size-14 items-center justify-center rounded-2xl border border-border bg-surface shadow-card-hover">
           <Favicon src={resource.faviconUrl} name={resource.name} size={32} className="rounded-lg border-0 bg-transparent" />
         </span>

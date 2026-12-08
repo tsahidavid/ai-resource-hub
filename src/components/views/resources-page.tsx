@@ -62,6 +62,7 @@ export function ResourcesPage() {
         }
       />
       <Ready>
+        <h2 className="sr-only">משאבים</h2>
         <ResourceExplorer
           key={fixed ? "fixed" : "all"}
           prefKey="resources"
@@ -74,7 +75,7 @@ export function ResourcesPage() {
             <EmptyState
               icon={<Layers />}
               title="הספרייה ריקה"
-              description={lib.categories.length ? "הוסף את הכלי הראשון — הדבק קישור והמערכת תמלא את הפרטים." : "התחל בהוספת משאב או בייבוא גיבוי."}
+              description={lib.categories.length ? "הכלי הראשון מתחיל מקישור — המערכת תמלא את הפרטים." : "אפשר להתחיל בהוספת משאב או בייבוא גיבוי."}
               action={<Button onClick={() => ui.openAdd()}><Plus aria-hidden /> הוסף משאב</Button>}
             />
           }

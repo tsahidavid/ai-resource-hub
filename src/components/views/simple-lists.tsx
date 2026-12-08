@@ -24,7 +24,7 @@ export function FavoritesPage() {
           prefKey="favorites"
           fixed={FAV}
           defaultSort="used"
-          empty={<EmptyState icon={<Star />} title="אין עדיין מועדפים" description="לחץ על הכוכב בכרטיס של כלי כדי לשמור אותו כאן." />}
+          empty={<EmptyState icon={<Star />} title="אין עדיין מועדפים" description="לחיצה על הכוכב בכרטיס של כלי שומרת אותו כאן." />}
         />
       </Ready>
     </div>
@@ -78,7 +78,7 @@ export function RecentPage() {
           <EmptyState
             icon={<Clock />}
             title={mode === "created" ? "עוד לא נוספו משאבים" : "עוד לא פתחת אף כלי"}
-            description={mode === "used" ? "כשתפתח את האתר של כלי מתוך הספרייה, הוא יופיע כאן." : undefined}
+            description={mode === "used" ? "כלי שהאתר שלו נפתח מתוך הספרייה יופיע כאן." : undefined}
             action={mode === "created" ? <Button variant="primary" onClick={() => ui.openAdd()}>הוסף משאב</Button> : undefined}
           />
         ) : (
@@ -95,7 +95,7 @@ export function RecentPage() {
   );
 }
 
-const REVIEW_STATUSES: ResourceStatus[] = ["untested", "want_to_try", "testing"];
+export const REVIEW_STATUSES: ResourceStatus[] = ["untested", "want_to_try", "testing"];
 
 export function ReviewPage() {
   const lib = useLibrary();
@@ -109,7 +109,7 @@ export function ReviewPage() {
     <div className="mx-auto max-w-5xl">
       <PageHeader
         title="רשימת כלים לבדיקה"
-        description="כלים שעוד לא בדקת לעומק. עבור עליהם אחד אחד ועדכן סטטוס — הם יעברו לספרייה המסודרת."
+        description="כלים שעוד לא בדקת לעומק. כדאי לעבור עליהם אחד אחד ולעדכן סטטוס — הם יעברו לספרייה המסודרת."
         icon={<ListChecks />}
       />
       <Ready>

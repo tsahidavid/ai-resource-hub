@@ -183,7 +183,7 @@ export function ResourceTable({ resources }: { resources: Resource[] }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-border bg-surface">
       <table className="w-full min-w-[860px] border-collapse text-sm">
-        <caption className="sr-only">טבלת משאבים — לחץ על כותרת עמודה למיון</caption>
+        <caption className="sr-only">טבלת משאבים — לחיצה על כותרת עמודה ממיינת</caption>
         <thead className="group border-b border-border bg-surface-2/60 text-xs text-text-3">
           <tr>
             {head("name", "שם")}

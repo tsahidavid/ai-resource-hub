@@ -11,7 +11,9 @@ import { Kbd } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog as D } from "radix-ui";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/brand/logo";
 import { NAV } from "./nav";
+import { REVIEW_STATUSES } from "@/components/views/simple-lists";
 
 const noopSubscribe = () => () => {};
 
@@ -21,18 +23,8 @@ function isActive(pathname: string, href: string) {
 
 function Brand() {
   return (
-    <Link href="/" className="group flex items-center gap-2.5 rounded-md px-2 py-1.5">
-      <span className="inline-flex size-7 items-center justify-center rounded-lg bg-accent text-accent-fg" aria-hidden>
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round">
-          <path d="M9 15l6-6" />
-          <path d="M10.5 6.5l1.2-1.2a3.6 3.6 0 0 1 5.1 5.1l-1.2 1.2" />
-          <path d="M13.5 17.5l-1.2 1.2a3.6 3.6 0 0 1-5.1-5.1l1.2-1.2" />
-        </svg>
-      </span>
-      <span className="flex flex-col leading-none">
-        <span className="ltr text-sm font-semibold tracking-tight">i link u</span>
-        <span className="ltr text-2xs text-text-3">AI Resource Hub</span>
-      </span>
+    <Link href="/" className="group flex items-center rounded-md px-2 py-1.5">
+      <Logo />
       <span className="sr-only"> — סקירה כללית</span>
     </Link>
   );
@@ -42,7 +34,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const lib = useLibrary();
   const newInbox = lib.sources.filter((s) => s.status === "new").length;
-  const toReview = lib.resources.filter((r) => r.status === "untested" || r.status === "want_to_try").length;
+  const toReview = lib.resources.filter((r) => REVIEW_STATUSES.includes(r.status)).length;
   return (
     <nav aria-label="ניווט ראשי">
       <ul className="flex flex-col gap-0.5">
@@ -86,6 +78,11 @@ export function SyncIndicator() {
     <div className={cn("flex items-center gap-2 text-xs", sync === "error" ? "text-danger" : "text-text-3")} role="status" aria-live="polite">
       <Icon className={cn("size-3.5 shrink-0", sync === "saving" && "animate-spin")} aria-hidden />
       <span className="truncate">{label}</span>
+      {mode === "local" && sync !== "error" && sync !== "saving" && (
+        <Link href="/settings#cloud" className="ms-auto shrink-0 text-accent-text underline underline-offset-2">
+          חיבור
+        </Link>
+      )}
       {sync === "error" && (
         <button className="underline underline-offset-2" onClick={() => void store.reload()}>
           טען מחדש
@@ -125,24 +122,34 @@ function ThemeSwitch() {
   );
 }
 
-function SidebarActions() {
+function SearchTrigger({ className }: { className?: string }) {
+  const ui = useUI();
+  return (
+    <button
+      onClick={ui.openPalette}
+      className={cn(
+        "flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-sm text-text-3 transition-colors hover:border-border-strong hover:text-text-2",
+        className,
+      )}
+    >
+      <Search className="size-4" aria-hidden />
+      <span className="flex-1 text-start">חיפוש בספרייה…</span>
+      <span className="flex items-center gap-0.5">
+        <Kbd>⌘</Kbd>
+        <Kbd>K</Kbd>
+      </span>
+    </button>
+  );
+}
+
+function SidebarActions({ withSearch = true }: { withSearch?: boolean }) {
   const ui = useUI();
   return (
     <div className="flex flex-col gap-1.5">
       <Button variant="primary" className="w-full justify-start" onClick={() => ui.openAdd()}>
-        <Plus aria-hidden /> הוסף משאב <Kbd className="ms-auto border-white/25 bg-white/15 text-accent-fg">N</Kbd>
+        <Plus aria-hidden /> הוסף משאב <Kbd className="ms-auto border-accent-fg/20 bg-accent-fg/10 text-accent-fg">N</Kbd>
       </Button>
-      <button
-        onClick={ui.openPalette}
-        className="flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-sm text-text-3 transition-colors hover:border-border-strong hover:text-text-2"
-      >
-        <Search className="size-4" aria-hidden />
-        <span className="flex-1 text-start">חיפוש…</span>
-        <span className="flex items-center gap-0.5">
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </span>
-      </button>
+      {withSearch && <SearchTrigger />}
     </div>
   );
 }
@@ -161,8 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-e border-border bg-bg px-3 py-4 lg:flex">
-        <Brand />
-        <SidebarActions />
+        <SidebarActions withSearch={false} />
         <div className="-mx-1 flex-1 overflow-y-auto px-1">
           <NavList />
         </div>
@@ -173,30 +179,39 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {/* Desktop top bar: search at the start, the logo at the physical top-left
+            (the app is RTL, so "end" is the left edge). */}
+        <header className="sticky top-0 z-30 hidden h-14 items-center gap-6 border-b border-border bg-bg/85 px-10 backdrop-blur-md lg:flex">
+          <SearchTrigger className="max-w-md" />
+          <div className="ms-auto">
+            <Brand />
+          </div>
+        </header>
+
         {/* Mobile top bar */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/85 px-3 backdrop-blur-md lg:hidden">
           <Button variant="ghost" size="icon" aria-label="פתח תפריט" onClick={() => setMobileOpen(true)}>
             <Menu aria-hidden />
           </Button>
-          <Brand />
-          <div className="ms-auto flex items-center gap-1">
-            <Button variant="ghost" size="icon" aria-label="חיפוש" onClick={ui.openPalette}>
-              <Search aria-hidden />
-            </Button>
-            <Button variant="primary" size="icon" aria-label="הוסף משאב" onClick={() => ui.openAdd()}>
-              <Plus aria-hidden />
-            </Button>
+          <Button variant="ghost" size="icon" aria-label="חיפוש" onClick={ui.openPalette}>
+            <Search aria-hidden />
+          </Button>
+          <Button variant="ghost" size="icon" aria-label="הוסף משאב" onClick={() => ui.openAdd()}>
+            <Plus aria-hidden />
+          </Button>
+          <div className="ms-auto">
+            <Brand />
           </div>
         </header>
 
         {mode === "local" && pathname !== "/settings" && (
-          <div className="border-b border-border bg-surface-2/60 px-4 py-1.5 text-center text-xs text-text-3 lg:px-8 lg:text-start">
+          <aside aria-label="מצב מקומי" className="border-b border-border bg-surface-2/60 px-4 py-1.5 text-center text-xs text-text-3 lg:hidden">
             <CloudOff className="me-1 inline size-3.5 align-[-2px]" aria-hidden />
             מצב מקומי<span className="hidden sm:inline">: הנתונים נשמרים רק בדפדפן הזה</span>.{" "}
             <Link href="/settings#cloud" className="font-medium text-accent-text underline underline-offset-4">
-              חבר Supabase<span className="hidden sm:inline"> לסנכרון בין מכשירים</span>
+              חיבור Supabase<span className="hidden sm:inline"> לסנכרון בין מכשירים</span>
             </Link>
-          </div>
+          </aside>
         )}
 
         <main id="main" className="flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">

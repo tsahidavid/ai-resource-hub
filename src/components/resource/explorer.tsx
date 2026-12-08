@@ -87,7 +87,7 @@ export function ResourceExplorer({
 }: ExplorerProps) {
   const lib = useLibrary();
   const resources = given ?? lib.resources;
-  const [view, setView] = usePersistentState<View>(`${prefKey}:view`, "grid");
+  const [view, setView] = usePersistentState<View>(`${prefKey}:view`, "table");
   const [sort, setSort] = usePersistentState<SortKey>(`${prefKey}:sort`, defaultSort);
   const [filters, setFilters] = useState<ResourceFilters>({ ...EMPTY_FILTERS, query: initialQuery });
 
@@ -283,7 +283,15 @@ export function ResourceExplorer({
       ) : view === "list" ? (
         <ResourceList resources={results} />
       ) : (
-        <ResourceTable resources={results} />
+        <>
+          {/* A wide table scrolls sideways on phones, so small screens get the dense list instead. */}
+          <div className="md:hidden">
+            <ResourceList resources={results} />
+          </div>
+          <div className="hidden md:block">
+            <ResourceTable resources={results} />
+          </div>
+        </>
       )}
     </div>
   );

@@ -4,10 +4,10 @@ import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "i link u – AI Resource Hub", template: "%s · AI Resource Hub" },
+  title: { default: "SRC.HUB", template: "%s · SRC.HUB" },
   description: "ספריית משאבים אישית ל-AI, שיווק דיגיטלי, עיצוב אתרים, פיתוח ואוטומציות.",
-  applicationName: "AI Resource Hub",
-  appleWebApp: { capable: true, title: "AI Hub", statusBarStyle: "default" },
+  applicationName: "SRC.HUB",
+  appleWebApp: { capable: true, title: "SRC.HUB", statusBarStyle: "default" },
   robots: { index: false, follow: false },
   icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
 };

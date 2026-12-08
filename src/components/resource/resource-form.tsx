@@ -117,7 +117,7 @@ export function TokenInput({
       <label htmlFor={id} className="text-sm font-medium text-text-2">
         {label}
       </label>
-      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1.5 focus-within:border-accent focus-within:ring-3 focus-within:ring-accent/20">
+      <div className="flex min-h-9 flex-wrap items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-accent/20">
         {value.map((t) => (
           <span key={t} className={cn("inline-flex items-center gap-1 rounded-full bg-surface-2 py-0.5 ps-2 pe-1 text-sm", ltr && "ltr")}>
             {t}
@@ -125,7 +125,7 @@ export function TokenInput({
               type="button"
               aria-label={`הסר ${t}`}
               onClick={() => onChange(value.filter((x) => x !== t))}
-              className="inline-flex size-4 items-center justify-center rounded-full text-text-3 hover:bg-surface-3 hover:text-text"
+              className="relative inline-flex size-4 items-center justify-center rounded-full text-text-3 after:absolute after:-inset-1 after:content-[''] hover:bg-surface-3 hover:text-text"
             >
               <X className="size-3" aria-hidden />
             </button>

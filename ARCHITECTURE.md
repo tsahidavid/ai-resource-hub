@@ -18,7 +18,7 @@ Browser (Next.js client)                          Server (Next.js route handlers
 - **Local-first.** Every edit applies instantly to an in-memory `Library` through a pure reducer (`lib/domain/mutations.ts`). It is then persisted in order by the active adapter. A failed write keeps the local state, raises a sync error and offers a reload.
 - **Two storage modes, one UI.**
   - With no Supabase env, the `LocalAdapter` stores the library in localStorage and screenshots in IndexedDB.
-  - With Supabase, `CloudGate` requires a magic-link session and swaps in `SupabaseAdapter` keyed by user id.
+  - With Supabase, `CloudGate` runs without a login: it asks `public.owner_id()` for the owner's id and swaps in `SupabaseAdapter` keyed by it, as the anon role. An existing session still works. The magic-link form only shows if the owner lookup fails (before migration `20261209000001_open_owner_access.sql` is applied).
 - **The server is thin.** It only does what a browser can't do safely: fetch third-party pages (CORS and SSRF), check links, and accept captures from devices without a session.
 
 ## Data model
@@ -64,7 +64,7 @@ The reducer preserves object identity for untouched entities. `persist(mutation,
 ## Security model
 
 - **Secrets.** Only `NEXT_PUBLIC_SUPABASE_URL` and the anon key reach the browser. `SUPABASE_SERVICE_ROLE_KEY` is used only by `scripts/seed.ts` on your machine. No secret is committed (`.env*` is ignored; `.env.example` holds names only).
-- **Server routes.** `/api/metadata` and `/api/check-links` require a session plus `ALLOWED_EMAILS` in cloud mode. In local mode they are open but rate limited per IP, so don't deploy publicly without Supabase. In both modes, browsers calling from another site are refused (`Sec-Fetch-Site`). Request bodies are size-capped and inputs are validated with zod.
+- **Server routes.** `/api/metadata` and `/api/check-links` are open in both modes but rate limited per IP; a signed-in user outside `ALLOWED_EMAILS` is refused. In both modes, browsers calling from another site are refused (`Sec-Fetch-Site`). Request bodies are size-capped and inputs are validated with zod.
 - **SSRF** (`lib/server/net.ts`):
   - http(s) only, default ports only, no credentials in the URL;
   - IP literals and resolved addresses are both checked inside the socket's DNS lookup, so a rebinding hostname can't slip a private IP in between check and connect;
@@ -73,7 +73,7 @@ The reducer preserves object identity for untouched entities. `persist(mutation,
   - In development behind a forced egress proxy, DNS checks fall back to URL checks. Production never uses a proxy unless `HUB_OUTBOUND_PROXY` is set.
 - **Untrusted content.** Titles, descriptions, captions and favicons from other sites are stored as plain strings and rendered as text. Never `dangerouslySetInnerHTML`, never executed. Only http(s) URLs are kept from fetched pages.
 - **Capture API.** `POST /api/capture` with `Authorization: Bearer aih_…` calls the `capture_with_token` SECURITY DEFINER function with the anon key. The function hashes the token, finds the owner, validates the kind and URL, rate-limits to 120 captures an hour, and inserts only into that user's Inbox. No table is exposed to anon. Tokens can be revoked from Settings.
-- **Auth.** Passwordless magic link. Turn off open sign-ups in Supabase. The callback accepts relative `next` paths only, so it can't be used as an open redirect.
+- **Auth.** None by the owner's choice (2026-12-08): anyone with the URL can read and change the owner's library. RLS still confines anon to the owner's rows and storage folder, and keeps any other account closed. Keep open sign-ups off in Supabase, since the owner is the earliest account. The magic link remains as a fallback. The callback accepts relative `next` paths only, so it can't be used as an open redirect.
 - **Platform rules.** Instagram, X and YouTube are read only through public, logged-out pages or official oEmbed. A login wall stops extraction and asks for manual input.
 - **Headers.** nosniff, a strict referrer policy, `X-Frame-Options: DENY`, a restrictive Permissions-Policy, and no `x-powered-by`.
 
