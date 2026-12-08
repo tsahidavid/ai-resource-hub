@@ -4,9 +4,10 @@ import { supabaseServer } from "./supabase";
 
 /**
  * Access policy for server routes that fetch external URLs:
- *  - cloud mode (Supabase configured): a signed-in user is required.
- *  - local mode: open, but rate-limited per IP (the routes only return parsed
- *    metadata, never raw page content, and are SSRF-guarded).
+ *  - open in both modes (the owner chose to run without a login), but
+ *    rate-limited per IP. The routes only return parsed metadata, never raw
+ *    page content, and are SSRF-guarded.
+ *  - a signed-in user outside ALLOWED_EMAILS is still refused.
  *  - both: browsers calling from another site are refused (Sec-Fetch-Site), so a
  *    third-party page can't use the deployment as a fetch proxy via visitors.
  */
@@ -21,8 +22,7 @@ export async function guard(req: Request, opts: { limit: number; windowMs?: numb
   if (!isSupabaseConfigured) return null;
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) return Response.json({ error: "נדרשת התחברות" }, { status: 401 });
-  if (!isAllowedEmail(data.user.email)) return Response.json({ error: "החשבון אינו מורשה" }, { status: 403 });
+  if (data.user && !isAllowedEmail(data.user.email)) return Response.json({ error: "החשבון אינו מורשה" }, { status: 403 });
   return null;
 }
 

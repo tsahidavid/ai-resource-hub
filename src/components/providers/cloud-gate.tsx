@@ -12,19 +12,28 @@ import { StoreProvider } from "./store-provider";
 import { LogoMark } from "@/components/brand/logo";
 
 /**
- * Cloud mode: nothing renders until there is a Supabase session. Sign-in is a
- * passwordless magic link; the link returns to /auth/callback and then to the
- * page the user was on (so a shared link survives the login).
+ * Cloud mode. The owner chose to run without a login: with no session the app
+ * works as the anon role on the owner's rows (see the migration
+ * 20261209000001_open_owner_access.sql), asking Supabase for the owner's id.
+ * A session from an earlier sign-in still works as before. The magic-link form
+ * only appears if the owner lookup fails, e.g. before that migration is applied.
  */
 const PENDING = new PendingAdapter();
 
 export function CloudGate({ children }: { children: React.ReactNode }) {
   const supabase = getSupabaseBrowser();
   const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [ownerId, setOwnerId] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
     let alive = true;
-    void supabase.auth.getSession().then(({ data }) => alive && setSession(data.session));
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive) return;
+      setSession(data.session);
+      if (data.session) return;
+      const { data: id, error } = await supabase.rpc("owner_id");
+      if (alive) setOwnerId(!error && typeof id === "string" ? id : null);
+    });
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
     return () => {
       alive = false;
@@ -32,20 +41,19 @@ export function CloudGate({ children }: { children: React.ReactNode }) {
     };
   }, [supabase]);
 
-  const userId = session?.user.id;
+  const userId = session?.user.id ?? (session === null ? ownerId : undefined) ?? undefined;
   const adapter = useMemo(() => (userId ? new SupabaseAdapter(supabase, userId) : null), [supabase, userId]);
 
-  // Session still unknown (server render + first client paint): render the app
-  // itself in its loading state, so the route tree is complete and the shell
-  // and skeletons paint instantly. Nothing loads or saves until signed in.
-  if (session === undefined) {
+  // Still resolving (server render, first paint, owner lookup): render the app
+  // itself in its loading state, so the shell and skeletons paint instantly.
+  if (session === undefined || (session === null && ownerId === undefined)) {
     return (
       <StoreProvider key="pending" adapter={PENDING}>
         {children}
       </StoreProvider>
     );
   }
-  if (!session || !adapter) return <SignIn />;
+  if (!adapter) return <SignIn />;
   return (
     <StoreProvider key={userId} adapter={adapter}>
       {children}

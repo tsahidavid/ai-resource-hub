@@ -211,7 +211,12 @@ function AccountRow() {
       <Badge variant="success">
         <Cloud /> מצב ענן פעיל
       </Badge>
-      {email && <span className="ltr text-sm text-text-2">{email}</span>}
+      {email ? (
+        <span className="ltr text-sm text-text-2">{email}</span>
+      ) : (
+        <span className="text-sm text-text-3">בלי התחברות: כל מי שיש לו את הכתובת יכול לפתוח ולשנות את הספרייה.</span>
+      )}
+      {email && (
       <Button
         variant="ghost"
         size="sm"
@@ -223,6 +228,7 @@ function AccountRow() {
       >
         <LogOut aria-hidden /> התנתק
       </Button>
+      )}
     </div>
   );
 }
