@@ -78,6 +78,11 @@ export function SyncIndicator() {
     <div className={cn("flex items-center gap-2 text-xs", sync === "error" ? "text-danger" : "text-text-3")} role="status" aria-live="polite">
       <Icon className={cn("size-3.5 shrink-0", sync === "saving" && "animate-spin")} aria-hidden />
       <span className="truncate">{label}</span>
+      {mode === "local" && sync !== "error" && sync !== "saving" && (
+        <Link href="/settings#cloud" className="ms-auto shrink-0 text-accent-text underline underline-offset-2">
+          חיבור
+        </Link>
+      )}
       {sync === "error" && (
         <button className="underline underline-offset-2" onClick={() => void store.reload()}>
           טען מחדש
@@ -117,24 +122,34 @@ function ThemeSwitch() {
   );
 }
 
-function SidebarActions() {
+function SearchTrigger({ className }: { className?: string }) {
+  const ui = useUI();
+  return (
+    <button
+      onClick={ui.openPalette}
+      className={cn(
+        "flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-sm text-text-3 transition-colors hover:border-border-strong hover:text-text-2",
+        className,
+      )}
+    >
+      <Search className="size-4" aria-hidden />
+      <span className="flex-1 text-start">חיפוש בספרייה…</span>
+      <span className="flex items-center gap-0.5">
+        <Kbd>⌘</Kbd>
+        <Kbd>K</Kbd>
+      </span>
+    </button>
+  );
+}
+
+function SidebarActions({ withSearch = true }: { withSearch?: boolean }) {
   const ui = useUI();
   return (
     <div className="flex flex-col gap-1.5">
       <Button variant="primary" className="w-full justify-start" onClick={() => ui.openAdd()}>
         <Plus aria-hidden /> הוסף משאב <Kbd className="ms-auto border-accent-fg/20 bg-accent-fg/10 text-accent-fg">N</Kbd>
       </Button>
-      <button
-        onClick={ui.openPalette}
-        className="flex h-9 w-full items-center gap-2 rounded-md border border-border bg-surface px-2.5 text-sm text-text-3 transition-colors hover:border-border-strong hover:text-text-2"
-      >
-        <Search className="size-4" aria-hidden />
-        <span className="flex-1 text-start">חיפוש…</span>
-        <span className="flex items-center gap-0.5">
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </span>
-      </button>
+      {withSearch && <SearchTrigger />}
     </div>
   );
 }
@@ -153,7 +168,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Desktop sidebar */}
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-4 border-e border-border bg-bg px-3 py-4 lg:flex">
-        <SidebarActions />
+        <SidebarActions withSearch={false} />
         <div className="-mx-1 flex-1 overflow-y-auto px-1">
           <NavList />
         </div>
@@ -164,9 +179,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Desktop top bar: the logo sits at the physical top-left, as on most sites
+        {/* Desktop top bar: search at the start, the logo at the physical top-left
             (the app is RTL, so "end" is the left edge). */}
-        <header className="sticky top-0 z-30 hidden h-14 items-center border-b border-border bg-bg/85 px-10 backdrop-blur-md lg:flex">
+        <header className="sticky top-0 z-30 hidden h-14 items-center gap-6 border-b border-border bg-bg/85 px-10 backdrop-blur-md lg:flex">
+          <SearchTrigger className="max-w-md" />
           <div className="ms-auto">
             <Brand />
           </div>
@@ -189,7 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {mode === "local" && pathname !== "/settings" && (
-          <aside aria-label="מצב מקומי" className="border-b border-border bg-surface-2/60 px-4 py-1.5 text-center text-xs text-text-3 lg:px-8 lg:text-start">
+          <aside aria-label="מצב מקומי" className="border-b border-border bg-surface-2/60 px-4 py-1.5 text-center text-xs text-text-3 lg:hidden">
             <CloudOff className="me-1 inline size-3.5 align-[-2px]" aria-hidden />
             מצב מקומי<span className="hidden sm:inline">: הנתונים נשמרים רק בדפדפן הזה</span>.{" "}
             <Link href="/settings#cloud" className="font-medium text-accent-text underline underline-offset-4">

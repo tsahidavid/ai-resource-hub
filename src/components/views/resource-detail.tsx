@@ -10,6 +10,7 @@ import {
   Link2,
   Loader2,
   MoreHorizontal,
+  Pencil,
   Plus,
   RefreshCw,
   Trash2,
@@ -23,7 +24,7 @@ import { toast } from "sonner";
 import { SourceKindIcon } from "@/components/icons";
 import { NotFoundCard, Ready } from "@/components/page";
 import { useLibrary, useStore } from "@/components/providers/store-provider";
-import { CompatChips, Favicon, FavoriteButton, Name, PreviewImage, PricingBadge, StatusBadge, VerificationBadge } from "@/components/resource/bits";
+import { CompatChips, Favicon, FavoriteButton, Name, PreviewImage, PricingBadge, Rating, StatusBadge, VerificationBadge } from "@/components/resource/bits";
 import { ResourceFields, TokenInput } from "@/components/resource/resource-form";
 import { ResourcePicker } from "@/components/resource/resource-picker";
 import { MiniResourceLink } from "@/components/resource/resource-views";
@@ -65,6 +66,57 @@ function MetaRow({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
+function ReadDetails({ r, categories }: { r: Resource; categories: { id: string; name: string }[] }) {
+  return (
+    <div className="flex flex-col gap-4">
+      {r.descriptionHe || r.descriptionOriginal ? (
+        <p dir="auto" className="max-w-[70ch] text-md leading-relaxed text-text">
+          {r.descriptionHe || r.descriptionOriginal}
+        </p>
+      ) : (
+        <p className="text-sm text-text-3">אין עדיין תיאור.</p>
+      )}
+      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+        {categories.length > 0 && (
+          <div>
+            <dt className="mb-1 text-text-3">קטגוריות</dt>
+            <dd className="flex flex-wrap gap-x-3 gap-y-1">
+              {categories.map((c) => (
+                <Link key={c.id} href={`/categories/${c.id}`} className="text-accent-text hover:underline">
+                  {c.name}
+                </Link>
+              ))}
+            </dd>
+          </div>
+        )}
+        {r.compat.length > 0 && (
+          <div>
+            <dt className="mb-1 text-text-3">עובד עם</dt>
+            <dd>
+              <CompatChips compat={r.compat} max={12} />
+            </dd>
+          </div>
+        )}
+        {r.tags.length > 0 && (
+          <div>
+            <dt className="mb-1 text-text-3">תגיות</dt>
+            <dd className="ltr text-end text-text-2">{r.tags.map((t) => `#${t}`).join(" ")}</dd>
+          </div>
+        )}
+        {(r.rating || r.openSource) && (
+          <div>
+            <dt className="mb-1 text-text-3">עוד</dt>
+            <dd className="flex items-center gap-3 text-text-2">
+              <Rating value={r.rating} />
+              {r.openSource && <span>קוד פתוח</span>}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 export function ResourceDetailRoute() {
   const { id } = useParams<{ id: string }>();
   return (
@@ -97,6 +149,7 @@ function ResourceDetail({ resource }: { resource: Resource }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [checking, setChecking] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
 
   const save = useAutosave<Resource>((patch) => {
     const clean = { ...patch };
@@ -218,6 +271,16 @@ function ResourceDetail({ resource }: { resource: Resource }) {
         </div>
         <div className="flex w-full items-center gap-1.5 sm:w-auto">
           <FavoriteButton active={r.favorite} name={r.name} onToggle={() => save.change({ favorite: !r.favorite }, true)} className="size-9 border border-border" />
+          <Button
+            variant="secondary"
+            aria-pressed={editing}
+            onClick={() => {
+              if (editing) save.flush();
+              setEditing(!editing);
+            }}
+          >
+            {editing ? <Check aria-hidden /> : <Pencil aria-hidden />} {editing ? "סיום עריכה" : "עריכה"}
+          </Button>
           <Button asChild variant="primary">
             <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={() => store.markUsed(r.id)}>
               <ExternalLink aria-hidden /> פתח אתר
@@ -267,30 +330,72 @@ function ResourceDetail({ resource }: { resource: Resource }) {
           )}
 
           <Card title="פרטים">
-            <ResourceFields value={r} categories={[...lib.categories].sort((a, b) => a.sortOrder - b.sortOrder)} onChange={(p) => save.change(p)} />
+            {editing ? (
+              <ResourceFields value={r} categories={[...lib.categories].sort((a, b) => a.sortOrder - b.sortOrder)} onChange={(p) => save.change(p)} />
+            ) : (
+              <ReadDetails r={r} categories={related.categories} />
+            )}
           </Card>
 
           <Card title="הערות אישיות">
-            <label htmlFor="notes" className="sr-only">
-              הערות אישיות
-            </label>
-            <Textarea
-              id="notes"
-              dir="auto"
-              rows={5}
-              value={r.notes}
-              onChange={(e) => save.change({ notes: e.target.value })}
-              onBlur={save.flush}
-              placeholder="איך השתמשת בכלי, טיפים, פרומפטים שעבדו, למי זה מתאים…"
-            />
+            {editing ? (
+              <>
+                <label htmlFor="notes" className="sr-only">
+                  הערות אישיות
+                </label>
+                <Textarea
+                  id="notes"
+                  dir="auto"
+                  rows={5}
+                  value={r.notes}
+                  onChange={(e) => save.change({ notes: e.target.value })}
+                  onBlur={save.flush}
+                  placeholder="איך השתמשת בכלי, טיפים, פרומפטים שעבדו, למי זה מתאים…"
+                />
+              </>
+            ) : r.notes ? (
+              <p dir="auto" className="max-w-[70ch] whitespace-pre-wrap text-sm leading-relaxed">
+                {r.notes}
+              </p>
+            ) : (
+              <p className="text-sm text-text-3">אין עדיין הערות. אפשר להוסיף אותן במצב עריכה.</p>
+            )}
           </Card>
 
-          <Card title="יתרונות וחסרונות">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <TokenInput label="יתרונות" value={r.pros} onChange={(pros) => save.change({ pros }, true)} placeholder="הקלדה ואז Enter" />
-              <TokenInput label="חסרונות" value={r.cons} onChange={(cons) => save.change({ cons }, true)} placeholder="הקלדה ואז Enter" />
-            </div>
-          </Card>
+          {editing ? (
+            <Card title="יתרונות וחסרונות">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TokenInput label="יתרונות" value={r.pros} onChange={(pros) => save.change({ pros }, true)} placeholder="הקלדה ואז Enter" />
+                <TokenInput label="חסרונות" value={r.cons} onChange={(cons) => save.change({ cons }, true)} placeholder="הקלדה ואז Enter" />
+              </div>
+            </Card>
+          ) : (
+            (r.pros.length > 0 || r.cons.length > 0) && (
+              <Card title="יתרונות וחסרונות">
+                <div className="grid gap-4 text-sm sm:grid-cols-2">
+                  {[
+                    { title: "יתרונות", items: r.pros },
+                    { title: "חסרונות", items: r.cons },
+                  ].map((g) => (
+                    <div key={g.title}>
+                      <h3 className="mb-1.5 text-text-3">{g.title}</h3>
+                      {g.items.length ? (
+                        <ul className="flex list-disc flex-col gap-1 ps-5">
+                          {g.items.map((t) => (
+                            <li key={t} dir="auto">
+                              {t}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="text-text-3">—</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            )
+          )}
 
           <Card title="קישורים נוספים">
             <ul className="mb-3 flex flex-col gap-1">
@@ -302,37 +407,41 @@ function ResourceDetail({ resource }: { resource: Resource }) {
                     {l.label || hostnameOf(l.url)}
                   </a>
                   <span className="ltr truncate text-xs text-text-3">{hostnameOf(l.url)}</span>
-                  <button
-                    aria-label={`הסר קישור ${l.label || hostnameOf(l.url)}`}
-                    className="ms-auto inline-flex size-7 items-center justify-center rounded-md text-text-3 hover:bg-surface-2 hover:text-danger"
-                    onClick={() => save.change({ links: r.links.filter((_, n) => n !== i) }, true)}
-                  >
-                    <X className="size-3.5" aria-hidden />
-                  </button>
+                  {editing && (
+                    <button
+                      aria-label={`הסר קישור ${l.label || hostnameOf(l.url)}`}
+                      className="ms-auto inline-flex size-7 items-center justify-center rounded-md text-text-3 hover:bg-surface-2 hover:text-danger"
+                      onClick={() => save.change({ links: r.links.filter((_, n) => n !== i) }, true)}
+                    >
+                      <X className="size-3.5" aria-hidden />
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
-            <form
-              className="flex flex-col gap-2 sm:flex-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const u = coerceUrl(newLink.url);
-                if (!u) return toast.error("כתובת לא תקינה");
-                save.change({ links: [...r.links, { label: newLink.label.trim(), url: u }] }, true);
-                setNewLink({ label: "", url: "" });
-              }}
-            >
-              <Input aria-label="תיאור הקישור" placeholder="תיאור (תיעוד, מדריך…)" value={newLink.label} onChange={(e) => setNewLink({ ...newLink, label: e.target.value })} className="sm:w-48" />
-              <Input aria-label="כתובת הקישור" dir="ltr" placeholder="https://…" value={newLink.url} onChange={(e) => setNewLink({ ...newLink, url: e.target.value })} />
-              <Button type="submit" disabled={!newLink.url.trim()}>
-                <Plus aria-hidden /> הוסף
-              </Button>
-            </form>
+            {editing && (
+              <form
+                className="flex flex-col gap-2 sm:flex-row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const u = coerceUrl(newLink.url);
+                  if (!u) return toast.error("כתובת לא תקינה");
+                  save.change({ links: [...r.links, { label: newLink.label.trim(), url: u }] }, true);
+                  setNewLink({ label: "", url: "" });
+                }}
+              >
+                <Input aria-label="תיאור הקישור" placeholder="תיאור (תיעוד, מדריך…)" value={newLink.label} onChange={(e) => setNewLink({ ...newLink, label: e.target.value })} className="sm:w-48" />
+                <Input aria-label="כתובת הקישור" dir="ltr" placeholder="https://…" value={newLink.url} onChange={(e) => setNewLink({ ...newLink, url: e.target.value })} />
+                <Button type="submit" disabled={!newLink.url.trim()}>
+                  <Plus aria-hidden /> הוסף
+                </Button>
+              </form>
+            )}
           </Card>
 
           <Card
             title="חלופות דומות"
-            action={<ResourcePicker value={r.alternativeIds} exclude={[r.id]} onChange={(alternativeIds) => save.change({ alternativeIds }, true)} label="בחר חלופות" align="end" />}
+            action={editing && <ResourcePicker value={r.alternativeIds} exclude={[r.id]} onChange={(alternativeIds) => save.change({ alternativeIds }, true)} label="בחר חלופות" align="end" />}
           >
             {related.alternatives.length || related.referencedBy.length ? (
               <div className="grid gap-1 sm:grid-cols-2">
@@ -341,7 +450,7 @@ function ResourceDetail({ resource }: { resource: Resource }) {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-text-3">קשר כלים דומים כדי להשוות ביניהם בקלות.</p>
+              <p className="text-sm text-text-3">אין עדיין חלופות. במצב עריכה אפשר לקשר כלים דומים להשוואה.</p>
             )}
           </Card>
         </div>
@@ -390,20 +499,31 @@ function ResourceDetail({ resource }: { resource: Resource }) {
           </Card>
 
           <Card title="אימות המידע">
-            <div className="flex flex-col gap-3">
-              <Field label="סטטוס אימות" htmlFor="verification">
-                <NativeSelect id="verification" value={r.verification} onChange={(e) => save.change({ verification: e.target.value as Verification }, true)}>
-                  {VERIFICATION.map((v) => (
-                    <option key={v} value={v}>
-                      {VERIFICATION_LABEL[v]}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </Field>
-              <Field label="מה נבדק ומתי" htmlFor="vnote">
-                <Textarea id="vnote" rows={3} value={r.verificationNote ?? ""} onChange={(e) => save.change({ verificationNote: e.target.value || null })} onBlur={save.flush} placeholder="למשל: נבדק מול האתר הרשמי ב-…" />
-              </Field>
-            </div>
+            {editing ? (
+              <div className="flex flex-col gap-3">
+                <Field label="סטטוס אימות" htmlFor="verification">
+                  <NativeSelect id="verification" value={r.verification} onChange={(e) => save.change({ verification: e.target.value as Verification }, true)}>
+                    {VERIFICATION.map((v) => (
+                      <option key={v} value={v}>
+                        {VERIFICATION_LABEL[v]}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </Field>
+                <Field label="מה נבדק ומתי" htmlFor="vnote">
+                  <Textarea id="vnote" rows={3} value={r.verificationNote ?? ""} onChange={(e) => save.change({ verificationNote: e.target.value || null })} onBlur={save.flush} placeholder="למשל: נבדק מול האתר הרשמי ב-…" />
+                </Field>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2 text-sm">
+                <VerificationBadge verification={r.verification} note={r.verificationNote} />
+                {r.verificationNote && (
+                  <p dir="auto" className="text-text-2">
+                    {r.verificationNote}
+                  </p>
+                )}
+              </div>
+            )}
           </Card>
 
           <Card title="אוספים">

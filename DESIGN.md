@@ -70,9 +70,10 @@ Tinted badges (`bg-success/12`, `bg-warning/14`…) were checked against their m
 
 ## Layout
 
-- **Desktop:** a sticky 240px sidebar on the right (RTL start), and a 56px top bar over the content with the SRC.HUB logo at the physical left (RTL end). Content padding is 16 / 24 / 40px by breakpoint.
+- **Desktop:** a sticky 240px sidebar on the right (RTL start), and a 56px top bar over the content: the search field (opens ⌘K) at the start and the SRC.HUB logo at the physical left (RTL end). The local-mode notice lives in the sidebar footer on desktop. Content padding is 16 / 24 / 40px by breakpoint.
 - **Mobile:** a top bar (menu, search, add, then the logo at the physical left) and a bottom quick-nav with a central capture button. Bottom padding respects `env(safe-area-inset-bottom)`.
   - Content comes first. Page headers shrink below 640px (20px title, 13px description). Page actions the global + already covers are hidden. The result count shares the sort row. On a Pixel 7 the first card of "כל המשאבים" starts at 32% of the viewport.
+- **Resource views:** a dense table is the default (the list on phones); cards are a toggle. A resource page opens in read mode, and an explicit עריכה button switches to the form.
 - **Grid:** cards at 3 / 2 / 1 columns. The preview aspect ratio is 16:8. The favicon fallback sits on a dotted surface, so missing previews still look intentional.
 - **Spacing:** 4px base. Cards use 14px padding, sections are 32–40px apart.
 - **Radius:** 6 for controls, 8 for inputs, 12 for cards, 16 for dialogs.

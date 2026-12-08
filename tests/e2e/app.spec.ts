@@ -76,13 +76,15 @@ test.describe("editing", () => {
     await ready(page, "/resources?q=godly");
     await page.getByRole("link", { name: /Godly/ }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: /Godly/ })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "הערות אישיות" })).toHaveCount(0);
+    await page.getByRole("button", { name: "עריכה" }).click();
     const notes = page.getByRole("textbox", { name: "הערות אישיות" });
     await notes.fill("נבדק בבדיקת e2e");
     await notes.blur();
     await page.getByRole("button", { name: /הוסף את Godly למועדפים|Godly.*מועדפ/ }).first().click();
     await page.waitForTimeout(800);
     await page.reload();
-    await expect(page.getByRole("textbox", { name: "הערות אישיות" })).toHaveValue("נבדק בבדיקת e2e");
+    await expect(page.getByText("נבדק בבדיקת e2e")).toBeVisible();
     await page.goto("/favorites");
     await expect(page.getByRole("link", { name: /Godly/ }).first()).toBeVisible();
   });

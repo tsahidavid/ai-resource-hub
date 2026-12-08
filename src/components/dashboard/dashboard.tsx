@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Clock, Inbox, Layers, ListChecks, Plus, Search, Sparkles, Star, Workflow } from "lucide-react";
+import { Clock, Inbox, Plus, Search, Sparkles, Workflow } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { CategoryIcon, SourceKindIcon } from "@/components/icons";
+import { SourceKindIcon } from "@/components/icons";
 import { EmptyState, Section } from "@/components/page";
 import { useStore, useStoreState } from "@/components/providers/store-provider";
 import { useUI } from "@/components/providers/ui-provider";
@@ -17,24 +17,6 @@ import { SOURCE_KIND_LABEL } from "@/lib/domain/labels";
 import type { Resource } from "@/lib/domain/types";
 import { hostnameOf } from "@/lib/domain/url";
 import { cn, timeAgo } from "@/lib/utils";
-
-function Stat({ href, label, value, icon, tone }: { href: string; label: string; value: number; icon: React.ReactNode; tone?: "accent" }) {
-  return (
-    <Link
-      href={href}
-      className="group flex items-center gap-3 rounded-lg border border-border bg-surface p-3.5 transition-colors hover:border-border-strong"
-    >
-      <span className={cn("hidden size-9 shrink-0 items-center justify-center rounded-md bg-surface-2 text-text-2 sm:inline-flex [&_svg]:size-4", tone === "accent" && "bg-accent-subtle text-accent-text")} aria-hidden>
-        {icon}
-      </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="text-xl font-semibold tabular-nums leading-tight">{value.toLocaleString("he-IL")}</span>
-        <span className="text-sm leading-tight text-text-3">{label}</span>
-      </span>
-      <ArrowLeft className="ms-auto size-4 text-text-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
-    </Link>
-  );
-}
 
 function CompactRow({ r, meta }: { r: Resource; meta: React.ReactNode }) {
   return (
@@ -76,8 +58,6 @@ export function Dashboard() {
       used: used.slice(0, 6),
       recommended: recommended.slice(0, 3),
       counts,
-      favorites: rs.filter((r) => r.favorite).length,
-      toReview: rs.filter((r) => r.status === "untested" || r.status === "want_to_try").length,
       inboxNew: lib.sources.filter((s) => s.status === "new"),
       unverified: rs.filter((r) => r.verification !== "verified").length,
     };
@@ -87,11 +67,6 @@ export function Dashboard() {
     return (
       <div className="mx-auto flex max-w-6xl flex-col gap-6" aria-busy="true">
         <Skeleton className="h-28 w-full" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-16" />
-          ))}
-        </div>
         <Skeleton className="h-64 w-full" />
       </div>
     );
@@ -167,25 +142,6 @@ export function Dashboard() {
         />
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat href="/resources" label="משאבים בספרייה" value={lib.resources.length} icon={<Layers />} />
-        <Stat href="/favorites" label="מועדפים" value={data.favorites} icon={<Star />} />
-        <Stat href="/review" label="ממתינים לבדיקה" value={data.toReview} icon={<ListChecks />} />
-        <Stat href="/inbox" label="חדשים ב-Inbox" value={data.inboxNew.length} icon={<Inbox />} tone={data.inboxNew.length ? "accent" : undefined} />
-      </div>
-
-      {data.recommended.length > 0 && (
-        <Section title="מומלצים ומועדפים" action={<Link href="/favorites" className="text-sm text-accent-text hover:underline">לכל המועדפים</Link>}>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data.recommended.map((r) => (
-              <li key={r.id} className="flex [&>article]:flex-1">
-                <ResourceCard resource={r} />
-              </li>
-            ))}
-          </ul>
-        </Section>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="נוספו לאחרונה" action={<Link href="/recent" className="text-sm text-accent-text hover:underline">הכל</Link>}>
           <Panel>
@@ -200,44 +156,6 @@ export function Dashboard() {
             )}
           </Panel>
         </Section>
-        <Section title="בשימוש לאחרונה">
-          <Panel>
-            {data.used.length ? (
-              <ul>
-                {data.used.map((r) => (
-                  <CompactRow key={r.id} r={r} meta={timeAgo(r.lastUsedAt)} />
-                ))}
-              </ul>
-            ) : (
-              <div className="flex items-center gap-3 p-4 text-sm text-text-3">
-                <Clock className="size-4 shrink-0" aria-hidden />
-                כלי שהאתר שלו נפתח מתוך הספרייה יופיע כאן.
-              </div>
-            )}
-          </Panel>
-        </Section>
-      </div>
-
-      <Section title="גישה מהירה לקטגוריות" action={<Link href="/categories" className="text-sm text-accent-text hover:underline">ניהול קטגוריות</Link>}>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          {cats.map((c) => (
-            <li key={c.id}>
-              <Link
-                href={`/categories/${c.id}`}
-                className="group flex h-full items-center gap-2.5 rounded-lg border border-border bg-surface px-3 py-2.5 transition-colors hover:border-border-strong"
-              >
-                <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-surface-2 text-text-2 group-hover:text-accent-text">
-                  <CategoryIcon name={c.icon} />
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</span>
-                <span className="text-xs text-text-3 tabular-nums">{data.counts.get(c.id) ?? 0}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <div className="grid gap-6 lg:grid-cols-2">
         <Section title="ממתין במקורות (Inbox)" action={<Link href="/inbox" className="text-sm text-accent-text hover:underline">לכל ה-Inbox</Link>}>
           <Panel>
             {data.inboxNew.length ? (
@@ -258,6 +176,53 @@ export function Dashboard() {
               </ul>
             ) : (
               <p className="p-4 text-sm text-text-3">אין פריטים חדשים. רילס, פוסט או קישור ששותפו מהטלפון יופיעו כאן.</p>
+            )}
+          </Panel>
+        </Section>
+      </div>
+
+      {data.recommended.length > 0 && (
+        <Section title="מומלצים ומועדפים" action={<Link href="/favorites" className="text-sm text-accent-text hover:underline">לכל המועדפים</Link>}>
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data.recommended.map((r) => (
+              <li key={r.id} className="flex [&>article]:flex-1">
+                <ResourceCard resource={r} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section title="קטגוריות" action={<Link href="/categories" className="text-sm text-accent-text hover:underline">ניהול קטגוריות</Link>}>
+        <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
+          {cats.filter((c) => (data.counts.get(c.id) ?? 0) > 0).map((c) => (
+            <li key={c.id}>
+              <Link
+                href={`/categories/${c.id}`}
+                className="flex items-center gap-2.5 border-b border-border px-1 py-2.5 transition-colors hover:text-accent-text"
+              >
+                <bdi dir="auto" className="min-w-0 flex-1 truncate text-sm font-medium">{c.name}</bdi>
+                <span className="text-xs text-text-3 tabular-nums">{data.counts.get(c.id) ?? 0}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section title="בשימוש לאחרונה">
+          <Panel>
+            {data.used.length ? (
+              <ul>
+                {data.used.map((r) => (
+                  <CompactRow key={r.id} r={r} meta={timeAgo(r.lastUsedAt)} />
+                ))}
+              </ul>
+            ) : (
+              <div className="flex items-center gap-3 p-4 text-sm text-text-3">
+                <Clock className="size-4 shrink-0" aria-hidden />
+                כלי שהאתר שלו נפתח מתוך הספרייה יופיע כאן.
+              </div>
             )}
           </Panel>
         </Section>
